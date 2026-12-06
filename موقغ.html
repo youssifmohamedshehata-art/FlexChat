@@ -1,0 +1,2929 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>فلكس شات (FlexChat)</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts: Cairo & Inter for Arabic & English -->
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Cairo', 'Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        wa: {
+                            teal: '#008069',
+                            tealDark: '#005c4b',
+                            lightGreen: '#d9fdd3',
+                            darkGreen: '#005c4b',
+                            bgLight: '#efeae2',
+                            bgDark: '#0b141a',
+                            panelLight: '#ffffff',
+                            panelDark: '#111b21',
+                            headerLight: '#f0f2f5',
+                            headerDark: '#202c33',
+                            hoverLight: '#f5f6f6',
+                            hoverDark: '#2a3942',
+                            borderLight: '#e9edef',
+                            borderDark: '#222d34',
+                            textLight: '#111b21',
+                            textDark: '#e9edef',
+                            subLight: '#667781',
+                            subDark: '#8696a0',
+                            blueTick: '#53bdeb'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(134, 150, 160, 0.35);
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(134, 150, 160, 0.6);
+        }
+
+        /* Global App Backdrop & Wallpaper Styles */
+        #global-app-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            transition: background 0.35s ease, filter 0.35s ease;
+        }
+
+        #global-app-dimmer {
+            position: fixed;
+            inset: 0;
+            z-index: 1;
+            pointer-events: none;
+            transition: background-color 0.25s ease, opacity 0.25s ease;
+        }
+
+        .wp-classic-light {
+            background-color: #efeae2;
+            background-image: radial-gradient(rgba(0, 128, 105, 0.10) 1.25px, transparent 1.25px),
+                              radial-gradient(rgba(102, 119, 129, 0.09) 1.25px, #efeae2 1.25px);
+            background-size: 28px 28px;
+            background-position: 0 0, 14px 14px;
+        }
+
+        .wp-classic-dark {
+            background-color: #0b141a;
+            background-image: radial-gradient(rgba(0, 168, 132, 0.12) 1.25px, transparent 1.25px),
+                              radial-gradient(rgba(134, 150, 160, 0.08) 1.25px, #0b141a 1.25px);
+            background-size: 28px 28px;
+            background-position: 0 0, 14px 14px;
+        }
+
+        .wp-neon-cyber {
+            background: radial-gradient(circle at 18% 22%, rgba(16, 185, 129, 0.28), transparent 42%),
+                        radial-gradient(circle at 82% 78%, rgba(56, 189, 248, 0.26), transparent 46%),
+                        radial-gradient(circle at 50% 50%, rgba(139, 92, 246, 0.16), transparent 60%),
+                        linear-gradient(135deg, #071019 0%, #0d1b2a 50%, #07131a 100%);
+        }
+
+        .wp-aurora {
+            background: linear-gradient(125deg, #0f2027, #203a43, #134e4a, #1e1b4b);
+            background-size: 300% 300%;
+            animation: auroraShift 14s ease infinite;
+        }
+
+        @keyframes auroraShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .wp-ocean-waves {
+            background: radial-gradient(circle at top right, rgba(34, 211, 238, 0.28), transparent 50%),
+                        linear-gradient(160deg, #082f49 0%, #0c4a6e 48%, #042f2e 100%);
+        }
+
+        .wp-starry-night {
+            background-color: #090d16;
+            background-image: radial-gradient(white 1px, transparent 0),
+                              radial-gradient(rgba(125, 211, 252, 0.7) 1px, transparent 0),
+                              radial-gradient(rgba(255, 255, 255, 0.45) 1.5px, transparent 0);
+            background-size: 80px 80px, 130px 130px, 190px 190px;
+            background-position: 0 0, 35px 45px, 70px 20px;
+        }
+
+        .wp-royal-gold {
+            background: radial-gradient(circle at 25% 20%, rgba(245, 158, 11, 0.22), transparent 45%),
+                        radial-gradient(circle at 80% 80%, rgba(180, 83, 9, 0.24), transparent 50%),
+                        linear-gradient(145deg, #18120b 0%, #271c0f 55%, #120e0a 100%);
+        }
+
+        .wp-pastel-mint {
+            background: radial-gradient(circle at 20% 25%, rgba(167, 243, 208, 0.75), transparent 50%),
+                        radial-gradient(circle at 80% 75%, rgba(186, 230, 253, 0.75), transparent 50%),
+                        linear-gradient(135deg, #ecfdf5 0%, #f0f9ff 100%);
+        }
+
+        .wp-solid-emerald {
+            background: linear-gradient(145deg, #064e3b 0%, #065f46 55%, #047857 100%);
+        }
+
+        /* Message tail styles */
+        .msg-in {
+            border-top-right-radius: 0 !important;
+        }
+        .msg-out {
+            border-top-left-radius: 0 !important;
+        }
+
+        /* Typing indicator animation */
+        .typing-dot {
+            animation: typingBounce 1.4s infinite ease-in-out both;
+        }
+        .typing-dot:nth-child(1) { animation-delay: -0.32s; }
+        .typing-dot:nth-child(2) { animation-delay: -0.16s; }
+
+        @keyframes typingBounce {
+            0%, 80%, 100% { transform: scale(0); opacity: 0.4; }
+            40% { transform: scale(1); opacity: 1; }
+        }
+
+        /* Smooth fade in */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-msg {
+            animation: fadeIn 0.2s ease-out forwards;
+        }
+
+        /* Disappearing message fade-out */
+        .disappearing-fade-out {
+            opacity: 0 !important;
+            transform: scale(0.92) translateY(-6px) !important;
+            max-height: 0 !important;
+            margin-top: 0 !important;
+            margin-bottom: 0 !important;
+            padding-top: 0 !important;
+            padding-bottom: 0 !important;
+            overflow: hidden !important;
+            transition: all 0.45s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* Facebook-Style Login Screen & Custom CSS Background */
+        #auth-screen {
+            position: relative;
+            overflow-y: auto;
+        }
+
+        #auth-screen::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            background:
+                radial-gradient(circle at 15% 20%, rgba(24, 119, 242, 0.42) 0%, transparent 45%),
+                radial-gradient(circle at 85% 75%, rgba(66, 183, 42, 0.34) 0%, transparent 48%),
+                linear-gradient(135deg, rgba(15, 23, 42, 0.62) 0%, rgba(17, 27, 33, 0.72) 100%);
+            backdrop-filter: blur(2px);
+        }
+
+        #auth-screen > div {
+            position: relative;
+            z-index: 1;
+        }
+
+        .fb-login-card {
+            background: rgba(255, 255, 255, 0.96);
+            color: #1c1e21;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.75);
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28), 0 2px 6px rgba(0, 0, 0, 0.14);
+        }
+
+        .dark .fb-login-card {
+            background: rgba(36, 37, 38, 0.96);
+            color: #e4e6eb;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
+        }
+
+        .fb-input-css {
+            width: 100%;
+            height: 48px;
+            padding: 0 14px;
+            border-radius: 8px;
+            border: 1px solid #dddfe2;
+            background-color: #ffffff;
+            color: #1c1e21;
+            font-size: 15px;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+        }
+
+        .fb-input-css:focus {
+            outline: none;
+            border-color: #1877f2;
+            box-shadow: 0 0 0 3px rgba(24, 119, 242, 0.2);
+        }
+
+        .dark .fb-input-css {
+            background-color: #3a3b3c;
+            border-color: #4e4f50;
+            color: #e4e6eb;
+        }
+
+        .fb-input-css::placeholder {
+            color: #8d949e;
+        }
+
+        .dark .fb-input-css::placeholder {
+            color: #b0b3b8;
+        }
+
+        .fb-btn-primary {
+            background: linear-gradient(180deg, #1877f2 0%, #1464cf 100%);
+            color: #ffffff;
+            font-weight: 700;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(24, 119, 242, 0.35);
+            transition: transform 0.15s ease, filter 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .fb-btn-primary:hover {
+            filter: brightness(1.05);
+            box-shadow: 0 6px 16px rgba(24, 119, 242, 0.45);
+        }
+
+        .fb-btn-primary:active {
+            transform: scale(0.99);
+        }
+
+        .fb-btn-create {
+            background: linear-gradient(180deg, #42b72a 0%, #359c20 100%);
+            color: #ffffff;
+            font-weight: 700;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(66, 183, 42, 0.32);
+            transition: transform 0.15s ease, filter 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .fb-btn-create:hover {
+            filter: brightness(1.05);
+            box-shadow: 0 6px 16px rgba(66, 183, 42, 0.42);
+        }
+
+        .fb-btn-create:active {
+            transform: scale(0.99);
+        }
+    </style>
+</head>
+<body class="text-wa-textLight dark:text-wa-textDark antialiased selection:bg-wa-teal selection:text-white overflow-hidden">
+
+    <!-- Global App Wallpaper & Dimmer Layer (Shown across Auth & Main Chat App) -->
+    <div id="global-app-backdrop" class="wp-neon-cyber"></div>
+    <div id="global-app-dimmer" style="background-color: rgba(11, 20, 26, 0.22);"></div>
+
+    <!-- Facebook-Style Login Screen -->
+    <div id="auth-screen" class="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6">
+        <div class="w-full max-w-[980px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center py-6">
+            <!-- Left / Brand Intro (Facebook Style) -->
+            <div class="lg:col-span-6 text-center lg:text-right space-y-3">
+                <div class="inline-flex lg:flex items-center justify-center lg:justify-start gap-3">
+                    <div class="w-12 h-12 rounded-2xl bg-[#1877F2] text-white flex items-center justify-center shadow-lg">
+                        <i class="fas fa-bolt text-2xl"></i>
+                    </div>
+                    <span class="text-4xl sm:text-5xl font-extrabold tracking-tight text-[#1877F2] dark:text-[#4599ff] drop-shadow-sm">
+                        فلكس شات (FlexChat)
+                    </span>
+                </div>
+                <p class="text-xl sm:text-[24px] leading-snug text-white font-medium max-w-md mx-auto lg:mx-0 drop-shadow">
+                    تواصل مع أصدقائك وجهات اتصالك بمرونة وسرعة مع وضع الاختفاء وخلفيات مخصصة للتطبيق بالكامل.
+                </p>
+                <div class="pt-1 flex flex-wrap items-center justify-center lg:justify-start gap-2">
+                    <button type="button" onclick="openWallpaperModal()"
+                        class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/90 hover:bg-white text-slate-800 text-xs font-semibold shadow transition cursor-pointer">
+                        <i class="fas fa-image text-[#1877F2]"></i>
+                        <span>تغيير خلفية التطبيق</span>
+                    </button>
+                    <button type="button" onclick="toggleTheme()"
+                        class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-slate-900/75 hover:bg-slate-900 text-white text-xs font-semibold border border-white/20 shadow transition cursor-pointer">
+                        <i id="auth-theme-icon" class="fas fa-moon text-amber-300"></i>
+                        <span>تبديل الوضع</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Right / Classic Facebook-Style Login Card -->
+            <div class="lg:col-span-6 w-full max-w-[410px] mx-auto">
+                <div class="fb-login-card p-4 sm:p-5">
+                    <div class="space-y-3">
+                        <div>
+                            <input id="login-identifier-input" type="text" value="youssef@flexchat.app" placeholder="البريد الإلكتروني أو اسم المستخدم"
+                                class="fb-input-css">
+                        </div>
+
+                        <div class="relative">
+                            <input id="login-password-input" type="password" value="12345678" placeholder="كلمة السر"
+                                class="fb-input-css pl-11">
+                            <button type="button" onclick="togglePasswordVisibility('login-password-input', this)" title="إظهار أو إخفاء كلمة السر"
+                                class="absolute left-2.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full hover:bg-black/5 dark:hover:bg-white/10 flex items-center justify-center text-[#606770] dark:text-[#b0b3b8] transition">
+                                <i class="fas fa-eye text-sm"></i>
+                            </button>
+                        </div>
+
+                        <p id="login-error-msg" class="hidden text-xs text-red-600 dark:text-red-400 font-medium flex items-center gap-1.5">
+                            <i class="fas fa-exclamation-circle"></i>
+                            <span>البريد الإلكتروني أو اسم المستخدم وكلمة السر مطلوبان لتسجيل الدخول.</span>
+                        </p>
+
+                        <button type="button" onclick="handleLoginSubmit()"
+                            class="fb-btn-primary w-full h-12 text-lg cursor-pointer">
+                            تسجيل الدخول
+                        </button>
+
+                        <div class="text-center pt-1">
+                            <button type="button" onclick="openForgotPasswordModal()"
+                                class="text-[13px] font-medium text-[#1877F2] dark:text-[#4599ff] hover:underline cursor-pointer">
+                                هل نسيت كلمة السر؟
+                            </button>
+                        </div>
+
+                        <div class="my-3 border-t border-[#dadde1] dark:border-[#3e4042]"></div>
+
+                        <div class="pt-1 pb-1 text-center">
+                            <button type="button" onclick="openSignupModal()"
+                                class="fb-btn-create h-11 px-5 text-[15px] inline-flex items-center justify-center cursor-pointer">
+                                إنشاء حساب جديد
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <p class="mt-4 text-center text-xs text-white/90 drop-shadow">
+                    <span class="font-bold hover:underline cursor-pointer" onclick="openSignupModal()">إنشاء حساب</span>
+                    في فلكس شات (FlexChat) للتواصل وإدارة جهات الاتصال وطلبات الصداقة.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Create New Account Modal (Facebook Style) -->
+    <div id="signup-modal" class="hidden fixed inset-0 z-[60] bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-wa-panelDark w-full max-w-md rounded-2xl shadow-2xl border border-wa-borderLight dark:border-wa-borderDark overflow-hidden animate-msg">
+            <div class="px-5 py-4 border-b border-wa-borderLight dark:border-wa-borderDark flex items-start justify-between">
+                <div>
+                    <h3 class="text-2xl font-bold text-slate-900 dark:text-white">إنشاء حساب جديد</h3>
+                    <p class="text-xs text-wa-subLight dark:text-wa-subDark mt-0.5">سريع وسهل في فلكس شات (FlexChat) — بدون رقم هاتف.</p>
+                </div>
+                <button onclick="closeSignupModal()" class="w-8 h-8 rounded-full hover:bg-black/5 dark:hover:bg-white/10 flex items-center justify-center text-wa-subLight dark:text-wa-subDark">
+                    <i class="fas fa-times text-lg"></i>
+                </button>
+            </div>
+
+            <div class="p-5 space-y-3.5 max-h-[82vh] overflow-y-auto">
+                <!-- Avatar Picker -->
+                <div class="flex items-center gap-3.5 pb-1">
+                    <div class="relative shrink-0">
+                        <div id="signup-avatar-preview" class="w-16 h-16 rounded-full bg-wa-teal text-white flex items-center justify-center text-2xl font-bold shadow overflow-hidden">
+                            ي
+                        </div>
+                        <label for="signup-avatar-file" title="رفع صورة شخصية"
+                            class="absolute -bottom-1 -left-1 w-7 h-7 rounded-full bg-[#1877F2] text-white flex items-center justify-center cursor-pointer shadow hover:bg-blue-600 transition text-xs">
+                            <i class="fas fa-camera"></i>
+                        </label>
+                        <input type="file" id="signup-avatar-file" accept="image/*" class="hidden" onchange="handleSignupAvatarUpload(event)">
+                    </div>
+                    <div class="flex-1">
+                        <p class="text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">اختر لوناً للصورة الرمزية:</p>
+                        <div class="flex items-center gap-2">
+                            <button type="button" onclick="selectSignupColor('#008069')" class="w-6 h-6 rounded-full bg-[#008069] ring-2 ring-offset-1 ring-transparent hover:scale-110 transition"></button>
+                            <button type="button" onclick="selectSignupColor('#1877F2')" class="w-6 h-6 rounded-full bg-[#1877F2] ring-2 ring-offset-1 ring-transparent hover:scale-110 transition"></button>
+                            <button type="button" onclick="selectSignupColor('#7c3aed')" class="w-6 h-6 rounded-full bg-[#7c3aed] ring-2 ring-offset-1 ring-transparent hover:scale-110 transition"></button>
+                            <button type="button" onclick="selectSignupColor('#db2777')" class="w-6 h-6 rounded-full bg-[#db2777] ring-2 ring-offset-1 ring-transparent hover:scale-110 transition"></button>
+                            <button type="button" onclick="selectSignupColor('#d97706')" class="w-6 h-6 rounded-full bg-[#d97706] ring-2 ring-offset-1 ring-transparent hover:scale-110 transition"></button>
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <input id="signup-name-input" type="text" placeholder="الاسم الكامل"
+                        oninput="updateSignupPreviewInitial()"
+                        class="w-full px-3.5 py-2.5 rounded-lg bg-[#f5f6f7] dark:bg-wa-headerDark border border-wa-borderLight dark:border-wa-borderDark text-sm focus:outline-none focus:border-[#1877F2]">
+                </div>
+
+                <div>
+                    <input id="signup-email-input" type="text" placeholder="البريد الإلكتروني أو اسم المستخدم"
+                        class="w-full px-3.5 py-2.5 rounded-lg bg-[#f5f6f7] dark:bg-wa-headerDark border border-wa-borderLight dark:border-wa-borderDark text-sm focus:outline-none focus:border-[#1877F2]">
+                </div>
+
+                <div>
+                    <input id="signup-password-input" type="password" placeholder="كلمة سر جديدة"
+                        class="w-full px-3.5 py-2.5 rounded-lg bg-[#f5f6f7] dark:bg-wa-headerDark border border-wa-borderLight dark:border-wa-borderDark text-sm focus:outline-none focus:border-[#1877F2]">
+                </div>
+
+                <div>
+                    <input id="signup-about-input" type="text" value="مرحباً! أنا أستخدم فلكس شات (FlexChat)" placeholder="الحالة الشخصية (اختياري)"
+                        class="w-full px-3.5 py-2.5 rounded-lg bg-[#f5f6f7] dark:bg-wa-headerDark border border-wa-borderLight dark:border-wa-borderDark text-sm focus:outline-none focus:border-[#1877F2]">
+                </div>
+
+                <p id="signup-error-msg" class="hidden text-xs text-red-500 font-medium"></p>
+
+                <div class="pt-2 text-center">
+                    <button type="button" onclick="completeAccountCreation()"
+                        class="w-full py-2.5 px-8 rounded-lg bg-[#42b72a] hover:bg-[#36a420] text-white font-bold text-base shadow transition cursor-pointer">
+                        إنشاء الحساب
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Forgot Password Modal -->
+    <div id="forgot-password-modal" class="hidden fixed inset-0 z-[60] bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-wa-panelDark w-full max-w-sm rounded-2xl shadow-2xl border border-wa-borderLight dark:border-wa-borderDark overflow-hidden animate-msg">
+            <div class="px-5 py-3.5 border-b border-wa-borderLight dark:border-wa-borderDark flex items-center justify-between">
+                <h3 class="font-bold text-base">استعادة كلمة السر</h3>
+                <button onclick="closeForgotPasswordModal()" class="w-8 h-8 rounded-full hover:bg-black/5 dark:hover:bg-white/10 flex items-center justify-center text-wa-subLight dark:text-wa-subDark">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="p-5 space-y-3.5">
+                <p class="text-xs text-wa-subLight dark:text-wa-subDark leading-relaxed">
+                    أدخل بريدك الإلكتروني أو اسم المستخدم لإرسال رابط استعادة كلمة السر.
+                </p>
+                <input id="forgot-identifier-input" type="text" placeholder="البريد الإلكتروني أو اسم المستخدم"
+                    class="w-full px-3.5 py-2.5 rounded-lg bg-wa-headerLight dark:bg-wa-headerDark border border-wa-borderLight dark:border-wa-borderDark text-sm focus:outline-none focus:border-[#1877F2]">
+                <button type="button" onclick="submitForgotPassword()"
+                    class="w-full py-2.5 rounded-lg bg-[#1877F2] hover:bg-[#166fe5] text-white font-bold text-sm transition cursor-pointer">
+                    إرسال رابط الاستعادة
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main App Container -->
+    <div id="main-app" class="relative z-10 h-screen w-screen flex overflow-hidden">
+
+        <!-- Left / Right Sidebar (Chats List) -->
+        <aside id="sidebar" class="w-full md:w-[400px] lg:w-[420px] h-full flex flex-col bg-wa-panelLight/95 dark:bg-wa-panelDark/95 backdrop-blur-md border-l border-wa-borderLight dark:border-wa-borderDark shrink-0 z-20 transition-all duration-300">
+
+            <!-- Sidebar Header -->
+            <header class="h-[60px] px-4 bg-wa-headerLight dark:bg-wa-headerDark flex items-center justify-between shrink-0 select-none">
+                <div class="flex items-center gap-2.5">
+                    <div onclick="toggleProfileDrawer()" title="الملف الشخصي وإعدادات الحساب" class="relative cursor-pointer group">
+                        <div id="current-user-avatar" class="w-10 h-10 rounded-full bg-wa-teal text-white flex items-center justify-center font-bold text-base shadow-sm group-hover:opacity-90 transition overflow-hidden">
+                            ي
+                        </div>
+                        <span id="online-status-dot" class="absolute bottom-0 left-0 w-3 h-3 bg-emerald-500 border-2 border-wa-headerLight dark:border-wa-headerDark rounded-full"></span>
+                    </div>
+                    <div class="leading-tight">
+                        <div id="current-user-name" class="text-sm font-bold truncate max-w-[125px]">يوسف أحمد</div>
+                        <div id="current-user-handle" class="text-[11px] text-wa-subLight dark:text-wa-subDark truncate max-w-[125px]">youssef@flexchat.app</div>
+                    </div>
+                </div>
+
+                <!-- Header Action Icons -->
+                <div class="flex items-center gap-1 text-wa-subLight dark:text-wa-subDark">
+                    <button onclick="openFriendRequestsModal('incoming')" title="طلبات الصداقة" class="relative w-9 h-9 rounded-full hover:bg-black/5 dark:hover:bg-white/10 flex items-center justify-center transition">
+                        <i class="fas fa-user-plus text-base"></i>
+                        <span id="friend-req-badge" class="hidden absolute -top-0.5 -right-0.5 min-w-[17px] h-[17px] px-1 rounded-full bg-rose-500 text-white text-[10px] font-bold flex items-center justify-center shadow">0</span>
+                    </button>
+                    <button onclick="openContactsModal()" title="جهات الاتصال" class="w-9 h-9 rounded-full hover:bg-black/5 dark:hover:bg-white/10 flex items-center justify-center transition">
+                        <i class="fas fa-address-book text-base"></i>
+                    </button>
+                    <button onclick="openWallpaperModal()" title="خلفية التطبيق" class="w-9 h-9 rounded-full hover:bg-black/5 dark:hover:bg-white/10 flex items-center justify-center transition">
+                        <i class="fas fa-image text-base"></i>
+                    </button>
+                    <button id="ghost-mode-btn" onclick="toggleGhostMode()" title="وضع الشبح (إخفاء الظهور وعلامات القراءة)" class="w-9 h-9 rounded-full hover:bg-black/5 dark:hover:bg-white/10 flex items-center justify-center transition">
+                        <i class="fas fa-user-secret text-base"></i>
+                    </button>
+                    <button onclick="toggleTheme()" title="الوضع الليلي / النهاري" class="w-9 h-9 rounded-full hover:bg-black/5 dark:hover:bg-white/10 flex items-center justify-center transition">
+                        <i id="theme-icon" class="fas fa-moon text-base"></i>
+                    </button>
+                    <button onclick="openNewChatModal()" title="محادثة جديدة" class="w-9 h-9 rounded-full hover:bg-black/5 dark:hover:bg-white/10 flex items-center justify-center transition">
+                        <i class="fas fa-comment-medical text-base"></i>
+                    </button>
+                    <div class="relative">
+                        <button onclick="toggleSidebarMenu(event)" title="المزيد" class="w-9 h-9 rounded-full hover:bg-black/5 dark:hover:bg-white/10 flex items-center justify-center transition">
+                            <i class="fas fa-ellipsis-v text-base"></i>
+                        </button>
+                        <!-- Dropdown Menu -->
+                        <div id="sidebar-dropdown" class="hidden absolute left-0 mt-2 w-56 bg-white dark:bg-wa-headerDark rounded-xl shadow-xl border border-wa-borderLight dark:border-wa-borderDark py-1.5 z-50 text-sm text-wa-textLight dark:text-wa-textDark">
+                            <button onclick="toggleProfileDrawer(); closeAllDropdowns();" class="w-full px-4 py-2.5 text-right hover:bg-wa-hoverLight dark:hover:bg-wa-hoverDark flex items-center gap-3">
+                                <i class="fas fa-user text-wa-subLight"></i> الملف الشخصي
+                            </button>
+                            <button onclick="openContactsModal(); closeAllDropdowns();" class="w-full px-4 py-2.5 text-right hover:bg-wa-hoverLight dark:hover:bg-wa-hoverDark flex items-center gap-3">
+                                <i class="fas fa-address-book text-wa-subLight"></i> جهات الاتصال
+                            </button>
+                            <button onclick="openFriendRequestsModal('incoming'); closeAllDropdowns();" class="w-full px-4 py-2.5 text-right hover:bg-wa-hoverLight dark:hover:bg-wa-hoverDark flex items-center gap-3">
+                                <i class="fas fa-user-friends text-wa-subLight"></i> طلبات الصداقة
+                            </button>
+                            <button onclick="openWallpaperModal(); closeAllDropdowns();" class="w-full px-4 py-2.5 text-right hover:bg-wa-hoverLight dark:hover:bg-wa-hoverDark flex items-center gap-3">
+                                <i class="fas fa-image text-wa-subLight"></i> خلفية التطبيق
+                            </button>
+                            <button onclick="toggleGhostMode(); closeAllDropdowns();" class="w-full px-4 py-2.5 text-right hover:bg-wa-hoverLight dark:hover:bg-wa-hoverDark flex items-center gap-3">
+                                <i class="fas fa-user-secret text-wa-subLight"></i> <span id="menu-ghost-text">تفعيل وضع الشبح</span>
+                            </button>
+                            <div class="my-1 border-t border-wa-borderLight dark:border-wa-borderDark"></div>
+                            <button onclick="logoutUser(); closeAllDropdowns();" class="w-full px-4 py-2.5 text-right hover:bg-wa-hoverLight dark:hover:bg-wa-hoverDark flex items-center gap-3 text-rose-600 dark:text-rose-400 font-medium">
+                                <i class="fas fa-sign-out-alt"></i> تسجيل الخروج
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Ghost Mode Banner (if active) -->
+            <div id="ghost-banner" class="hidden px-4 py-2 bg-purple-900/90 text-purple-100 text-xs flex items-center justify-between border-b border-purple-700/50">
+                <div class="flex items-center gap-2">
+                    <i class="fas fa-user-secret text-purple-300"></i>
+                    <span>وضع الشبح مفعّل: حالتك مخفية ولا تُرسل علامات القراءة.</span>
+                </div>
+                <button onclick="toggleGhostMode()" class="underline font-semibold hover:text-white">إيقاف</button>
+            </div>
+
+            <!-- Search & Filter Bar -->
+            <div class="p-2.5 border-b border-wa-borderLight dark:border-wa-borderDark bg-wa-panelLight/80 dark:bg-wa-panelDark/80">
+                <div class="flex items-center gap-2">
+                    <div class="relative flex-1">
+                        <i class="fas fa-search absolute right-3.5 top-1/2 -translate-y-1/2 text-wa-subLight dark:text-wa-subDark text-sm"></i>
+                        <input id="search-input" type="text" oninput="renderChatList()" placeholder="ابحث أو ابدأ محادثة جديدة"
+                            class="w-full pr-10 pl-4 py-2 rounded-lg bg-wa-headerLight dark:bg-wa-headerDark text-sm placeholder-wa-subLight dark:placeholder-wa-subDark focus:outline-none focus:ring-1 focus:ring-wa-teal transition">
+                    </div>
+                    <button id="filter-unread-btn" onclick="toggleUnreadFilter()" title="الرسائل غير المقروءة"
+                        class="px-3 py-2 rounded-lg text-xs font-medium bg-wa-headerLight dark:bg-wa-headerDark text-wa-subLight dark:text-wa-subDark hover:text-wa-teal transition">
+                        غير مقروء
+                    </button>
+                </div>
+            </div>
+
+            <!-- Chats List Container -->
+            <div id="chat-list" class="flex-1 overflow-y-auto divide-y divide-wa-borderLight/60 dark:divide-wa-borderDark/60">
+                <!-- Populated dynamically via JS -->
+            </div>
+
+            <!-- Profile Slide-over Drawer inside Sidebar -->
+            <div id="profile-drawer" class="hidden absolute inset-0 bg-wa-panelLight dark:bg-wa-panelDark z-30 flex flex-col transition-transform duration-300">
+                <div class="h-[108px] bg-wa-tealDark text-white px-5 flex items-end pb-4 gap-4 shrink-0">
+                    <button onclick="toggleProfileDrawer()" class="mb-1 text-white hover:opacity-80">
+                        <i class="fas fa-arrow-right text-xl"></i>
+                    </button>
+                    <h2 class="text-lg font-bold">الملف الشخصي</h2>
+                </div>
+                <div class="p-6 flex flex-col items-center gap-6 overflow-y-auto flex-1">
+                    <div class="relative group cursor-pointer" onclick="document.getElementById('drawer-avatar-input').click()">
+                        <div id="drawer-avatar" class="w-36 h-36 rounded-full bg-wa-teal text-white flex items-center justify-center text-5xl font-bold shadow-lg overflow-hidden">
+                            ي
+                        </div>
+                        <div class="absolute inset-0 rounded-full bg-black/40 opacity-0 group-hover:opacity-100 flex flex-col items-center justify-center text-white text-xs transition">
+                            <i class="fas fa-camera text-xl mb-1"></i>
+                            <span>تغيير الصورة</span>
+                        </div>
+                        <input type="file" id="drawer-avatar-input" accept="image/*" class="hidden" onchange="handleDrawerAvatarUpload(event)">
+                    </div>
+
+                    <div class="w-full space-y-1">
+                        <label class="text-xs text-wa-teal font-semibold">الاسم</label>
+                        <div class="flex items-center gap-2 border-b border-wa-borderLight dark:border-wa-borderDark pb-1.5">
+                            <input id="profile-name-input" type="text" value="يوسف أحمد"
+                                class="w-full bg-transparent text-sm font-medium focus:outline-none">
+                            <button onclick="saveProfileDetails()" class="text-xs text-wa-teal font-bold hover:underline shrink-0">حفظ</button>
+                        </div>
+                    </div>
+
+                    <div class="w-full space-y-1">
+                        <label class="text-xs text-wa-teal font-semibold">البريد الإلكتروني / اسم المستخدم</label>
+                        <div id="profile-handle-display" class="text-sm text-wa-subLight dark:text-wa-subDark py-1">youssef@flexchat.app</div>
+                    </div>
+
+                    <div class="w-full space-y-1">
+                        <label class="text-xs text-wa-teal font-semibold">الأخبار والحالة</label>
+                        <div class="flex items-center gap-2 border-b border-wa-borderLight dark:border-wa-borderDark pb-1.5">
+                            <input id="profile-about-input" type="text" value="مشغول بالكود والبرمجة 🚀"
+                                class="w-full bg-transparent text-sm focus:outline-none">
+                            <button onclick="saveProfileDetails()" class="text-xs text-wa-teal font-bold hover:underline shrink-0">حفظ</button>
+                        </div>
+                    </div>
+
+                    <div class="w-full pt-2">
+                        <button onclick="logoutUser()" class="w-full py-2.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 font-bold text-sm flex items-center justify-center gap-2 transition">
+                            <i class="fas fa-sign-out-alt"></i>
+                            <span>تسجيل الخروج</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Chat Area -->
+        <main id="chat-area" class="flex-1 flex flex-col h-full relative bg-transparent">
+
+            <!-- Empty State (When no chat is selected on desktop) -->
+            <div id="empty-state" class="flex-1 flex flex-col items-center justify-center text-center p-8 select-none bg-wa-headerLight/85 dark:bg-wa-panelDark/85 backdrop-blur-md">
+                <div class="w-24 h-24 rounded-full bg-wa-teal/15 text-wa-teal flex items-center justify-center mb-5 shadow-sm">
+                    <i class="fas fa-bolt text-5xl"></i>
+                </div>
+                <h1 class="text-2xl font-bold mb-2">فلكس شات (FlexChat)</h1>
+                <p class="text-sm text-wa-subLight dark:text-wa-subDark max-w-md leading-relaxed">
+                    أرسل واستقبل الرسائل بسهولة، وفعّل <span class="text-wa-teal font-semibold">وضع الاختفاء</span> للرسائل المؤقتة، واستمتع بخلفية التطبيق المخصصة.
+                </p>
+                <div class="mt-5 flex flex-wrap items-center justify-center gap-2.5">
+                    <button onclick="openContactsModal()" class="px-4 py-2 rounded-xl bg-wa-teal hover:bg-wa-tealDark text-white text-xs font-bold shadow transition flex items-center gap-2">
+                        <i class="fas fa-address-book"></i>
+                        <span>جهات الاتصال</span>
+                    </button>
+                    <button onclick="openFriendRequestsModal('incoming')" class="px-4 py-2 rounded-xl bg-white dark:bg-wa-headerDark border border-wa-borderLight dark:border-wa-borderDark text-xs font-bold shadow-sm hover:bg-wa-hoverLight dark:hover:bg-wa-hoverDark transition flex items-center gap-2">
+                        <i class="fas fa-user-plus text-wa-teal"></i>
+                        <span>طلبات الصداقة</span>
+                    </button>
+                    <button onclick="openWallpaperModal()" class="px-4 py-2 rounded-xl bg-white dark:bg-wa-headerDark border border-wa-borderLight dark:border-wa-borderDark text-xs font-bold shadow-sm hover:bg-wa-hoverLight dark:hover:bg-wa-hoverDark transition flex items-center gap-2">
+                        <i class="fas fa-image text-wa-teal"></i>
+                        <span>تغيير الخلفية</span>
+                    </button>
+                </div>
+                <div class="mt-8 text-xs text-wa-subLight dark:text-wa-subDark flex items-center gap-2">
+                    <i class="fas fa-lock"></i>
+                    <span>فلكس شات (FlexChat) — رسائلك محمية بالكامل</span>
+                </div>
+            </div>
+
+            <!-- Active Chat View -->
+            <div id="active-chat" class="hidden flex-1 flex flex-col h-full relative z-10">
+
+                <!-- Chat Header -->
+                <header class="h-[60px] px-4 bg-wa-headerLight/95 dark:bg-wa-headerDark/95 backdrop-blur-md border-b border-wa-borderLight dark:border-wa-borderDark flex items-center justify-between shrink-0 z-20">
+                    <div class="flex items-center gap-3">
+                        <button onclick="backToChatList()" class="md:hidden w-8 h-8 rounded-full hover:bg-black/5 dark:hover:bg-white/10 flex items-center justify-center">
+                            <i class="fas fa-arrow-right text-lg"></i>
+                        </button>
+                        <div class="relative cursor-pointer" onclick="openContactInfo()">
+                            <div id="active-chat-avatar" class="w-10 h-10 rounded-full flex items-center justify-center text-white font-bold text-base shadow-sm"></div>
+                            <span id="active-disappearing-badge" class="hidden absolute -bottom-1 -right-1 w-4 h-4 rounded-full bg-amber-500 text-white text-[9px] flex items-center justify-center shadow" title="وضع الاختفاء مفعّل">
+                                <i class="fas fa-hourglass-half"></i>
+                            </span>
+                        </div>
+                        <div class="cursor-pointer" onclick="openContactInfo()">
+                            <div class="flex items-center gap-2">
+                                <h2 id="active-chat-name" class="font-semibold text-sm leading-tight"></h2>
+                                <span id="header-disappearing-pill" class="hidden items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/15 text-amber-600 dark:text-amber-300 border border-amber-500/30">
+                                    <i class="fas fa-stopwatch"></i>
+                                    <span id="header-disappearing-label">اختفاء</span>
+                                </span>
+                            </div>
+                            <p id="active-chat-status" class="text-xs text-wa-subLight dark:text-wa-subDark leading-tight mt-0.5"></p>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center gap-1 text-wa-subLight dark:text-wa-subDark">
+                        <button id="disappearing-toggle-btn" onclick="openDisappearingModal()" title="وضع الاختفاء (رسائل مؤقتة)" class="w-9 h-9 rounded-full hover:bg-black/5 dark:hover:bg-white/10 flex items-center justify-center transition">
+                            <i class="fas fa-stopwatch text-base"></i>
+                        </button>
+                        <button onclick="startCall('video')" title="مكالمة فيديو" class="w-9 h-9 rounded-full hover:bg-black/5 dark:hover:bg-white/10 flex items-center justify-center transition">
+                            <i class="fas fa-video text-base"></i>
+                        </button>
+                        <button onclick="startCall('voice')" title="مكالمة صوتية" class="w-9 h-9 rounded-full hover:bg-black/5 dark:hover:bg-white/10 flex items-center justify-center transition">
+                            <i class="fas fa-phone-alt text-sm"></i>
+                        </button>
+                        <button onclick="toggleChatSearch()" title="بحث في المحادثة" class="w-9 h-9 rounded-full hover:bg-black/5 dark:hover:bg-white/10 flex items-center justify-center transition">
+                            <i class="fas fa-search text-sm"></i>
+                        </button>
+                        <div class="relative">
+                            <button onclick="toggleChatMenu(event)" title="خيارات المحادثة" class="w-9 h-9 rounded-full hover:bg-black/5 dark:hover:bg-white/10 flex items-center justify-center transition">
+                                <i class="fas fa-ellipsis-v text-base"></i>
+                            </button>
+                            <div id="chat-dropdown" class="hidden absolute left-0 mt-2 w-56 bg-white dark:bg-wa-headerDark rounded-xl shadow-xl border border-wa-borderLight dark:border-wa-borderDark py-1.5 z-50 text-sm">
+                                <button onclick="openContactInfo(); closeAllDropdowns();" class="w-full px-4 py-2.5 text-right hover:bg-wa-hoverLight dark:hover:bg-wa-hoverDark flex items-center gap-3">
+                                    <i class="fas fa-info-circle text-wa-subLight"></i> معلومات جهة الاتصال
+                                </button>
+                                <button onclick="openDisappearingModal(); closeAllDropdowns();" class="w-full px-4 py-2.5 text-right hover:bg-wa-hoverLight dark:hover:bg-wa-hoverDark flex items-center gap-3">
+                                    <i class="fas fa-stopwatch text-amber-500"></i> إعدادات وضع الاختفاء
+                                </button>
+                                <button onclick="openWallpaperModal(); closeAllDropdowns();" class="w-full px-4 py-2.5 text-right hover:bg-wa-hoverLight dark:hover:bg-wa-hoverDark flex items-center gap-3">
+                                    <i class="fas fa-image text-wa-subLight"></i> خلفية التطبيق
+                                </button>
+                                <button onclick="clearCurrentChat(); closeAllDropdowns();" class="w-full px-4 py-2.5 text-right hover:bg-wa-hoverLight dark:hover:bg-wa-hoverDark flex items-center gap-3 text-rose-500">
+                                    <i class="fas fa-trash-alt"></i> مسح الرسائل
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </header>
+
+                <!-- Disappearing Active Notice Strip -->
+                <div id="disappearing-active-banner" class="hidden px-4 py-1.5 bg-amber-500/15 backdrop-blur-xs border-b border-amber-500/25 text-amber-900 dark:text-amber-200 text-xs flex items-center justify-between z-10">
+                    <div class="flex items-center gap-2">
+                        <i class="fas fa-stopwatch text-amber-600 dark:text-amber-400"></i>
+                        <span id="disappearing-banner-text">وضع الاختفاء مفعّل لهذه المحادثة.</span>
+                    </div>
+                    <button onclick="openDisappearingModal()" class="font-bold underline hover:opacity-80">تغيير</button>
+                </div>
+
+                <!-- In-Chat Search Bar (Hidden by default) -->
+                <div id="in-chat-search" class="hidden px-4 py-2 bg-wa-headerLight/95 dark:bg-wa-headerDark/95 border-b border-wa-borderLight dark:border-wa-borderDark flex items-center gap-2 z-10">
+                    <i class="fas fa-search text-wa-subLight text-sm"></i>
+                    <input id="in-chat-search-input" type="text" oninput="renderMessages()" placeholder="ابحث عن رسالة في هذه المحادثة..."
+                        class="flex-1 bg-transparent text-sm focus:outline-none">
+                    <button onclick="toggleChatSearch()" class="text-xs text-wa-teal font-semibold">إغلاق</button>
+                </div>
+
+                <!-- Messages Container -->
+                <div id="messages-container" class="flex-1 overflow-y-auto px-4 md:px-12 lg:px-20 py-4 space-y-2.5 relative z-10">
+                    <!-- Messages rendered here -->
+                </div>
+
+                <!-- Typing Indicator -->
+                <div id="typing-indicator" class="hidden px-4 md:px-12 lg:px-20 pb-2 z-10">
+                    <div class="inline-flex items-center gap-2 bg-white dark:bg-wa-panelDark px-3.5 py-2 rounded-2xl rounded-tr-none shadow-sm text-xs text-wa-subLight dark:text-wa-subDark">
+                        <span id="typing-name">يكتب</span>
+                        <div class="flex items-center gap-1">
+                            <span class="w-1.5 h-1.5 bg-wa-teal rounded-full typing-dot"></span>
+                            <span class="w-1.5 h-1.5 bg-wa-teal rounded-full typing-dot"></span>
+                            <span class="w-1.5 h-1.5 bg-wa-teal rounded-full typing-dot"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Emoji Picker Popover -->
+                <div id="emoji-picker" class="hidden absolute bottom-[72px] right-4 bg-white dark:bg-wa-headerDark border border-wa-borderLight dark:border-wa-borderDark rounded-2xl shadow-2xl p-3 w-72 z-30">
+                    <div class="text-xs font-semibold text-wa-subLight dark:text-wa-subDark mb-2 flex justify-between items-center">
+                        <span>الرموز التعبيرية</span>
+                        <button onclick="toggleEmojiPicker()" class="hover:text-wa-teal"><i class="fas fa-times"></i></button>
+                    </div>
+                    <div id="emoji-grid" class="grid grid-cols-7 gap-1.5 text-xl max-h-44 overflow-y-auto select-none"></div>
+                </div>
+
+                <!-- Attachment Menu Popover -->
+                <div id="attach-menu" class="hidden absolute bottom-[72px] right-14 bg-white dark:bg-wa-headerDark border border-wa-borderLight dark:border-wa-borderDark rounded-2xl shadow-2xl p-2.5 w-48 z-30 space-y-1 text-sm">
+                    <button onclick="triggerImageUpload()" class="w-full px-3 py-2 rounded-xl hover:bg-wa-hoverLight dark:hover:bg-wa-hoverDark flex items-center gap-3 text-purple-600 dark:text-purple-400 font-medium">
+                        <span class="w-8 h-8 rounded-full bg-purple-100 dark:bg-purple-900/40 flex items-center justify-center"><i class="fas fa-image"></i></span>
+                        صور
+                    </button>
+                    <button onclick="sendDocumentSample()" class="w-full px-3 py-2 rounded-xl hover:bg-wa-hoverLight dark:hover:bg-wa-hoverDark flex items-center gap-3 text-indigo-600 dark:text-indigo-400 font-medium">
+                        <span class="w-8 h-8 rounded-full bg-indigo-100 dark:bg-indigo-900/40 flex items-center justify-center"><i class="fas fa-file-pdf"></i></span>
+                        مستند
+                    </button>
+                    <button onclick="sendLocationSample()" class="w-full px-3 py-2 rounded-xl hover:bg-wa-hoverLight dark:hover:bg-wa-hoverDark flex items-center gap-3 text-emerald-600 dark:text-emerald-400 font-medium">
+                        <span class="w-8 h-8 rounded-full bg-emerald-100 dark:bg-emerald-900/40 flex items-center justify-center"><i class="fas fa-map-marker-alt"></i></span>
+                        الموقع
+                    </button>
+                </div>
+                <input type="file" id="image-upload-input" accept="image/*" class="hidden" onchange="handleImageUpload(event)">
+
+                <!-- Chat Input Bar -->
+                <footer class="min-h-[62px] px-3 py-2 bg-wa-headerLight/95 dark:bg-wa-headerDark/95 backdrop-blur-md border-t border-wa-borderLight dark:border-wa-borderDark flex items-center gap-2 z-20">
+                    <button onclick="toggleEmojiPicker()" title="إيموجي" class="w-10 h-10 rounded-full hover:bg-black/5 dark:hover:bg-white/10 flex items-center justify-center text-wa-subLight dark:text-wa-subDark transition shrink-0">
+                        <i class="far fa-smile text-xl"></i>
+                    </button>
+                    <button onclick="toggleAttachMenu()" title="إرفاق ملف" class="w-10 h-10 rounded-full hover:bg-black/5 dark:hover:bg-white/10 flex items-center justify-center text-wa-subLight dark:text-wa-subDark transition shrink-0">
+                        <i class="fas fa-paperclip text-lg"></i>
+                    </button>
+
+                    <!-- Normal Text Input -->
+                    <div id="text-input-wrapper" class="flex-1 flex items-center bg-white dark:bg-wa-panelDark rounded-xl px-3.5 py-2 border border-transparent focus-within:border-wa-teal/40 transition">
+                        <input id="message-input" type="text" placeholder="اكتب رسالة..."
+                            onkeydown="handleInputKeydown(event)" oninput="toggleSendMicButtons()"
+                            class="w-full bg-transparent text-sm focus:outline-none placeholder-wa-subLight dark:placeholder-wa-subDark">
+                    </div>
+
+                    <!-- Voice Recording UI (Hidden unless recording) -->
+                    <div id="recording-ui" class="hidden flex-1 flex items-center justify-between bg-white dark:bg-wa-panelDark rounded-xl px-4 py-2 text-rose-500">
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-2.5 h-2.5 rounded-full bg-rose-500 animate-ping"></span>
+                            <span id="recording-timer" class="text-sm font-mono font-semibold">00:00</span>
+                            <span class="text-xs text-wa-subLight dark:text-wa-subDark">جاري التسجيل...</span>
+                        </div>
+                        <button onclick="cancelRecording()" class="text-xs text-wa-subLight hover:text-rose-500 font-medium">إلغاء</button>
+                    </div>
+
+                    <!-- Mic / Send Button -->
+                    <button id="mic-btn" onclick="startRecording()" title="تسجيل رسالة صوتية"
+                        class="w-10 h-10 rounded-full hover:bg-black/5 dark:hover:bg-white/10 flex items-center justify-center text-wa-subLight dark:text-wa-subDark transition shrink-0">
+                        <i class="fas fa-microphone text-lg"></i>
+                    </button>
+                    <button id="send-btn" onclick="sendTextMessage()" title="إرسال"
+                        class="hidden w-10 h-10 rounded-full bg-wa-teal hover:bg-wa-tealDark text-white flex items-center justify-center shadow-sm transition shrink-0">
+                        <i class="fas fa-paper-plane text-sm -rotate-45"></i>
+                    </button>
+                </footer>
+            </div>
+        </main>
+    </div>
+
+    <!-- Disappearing Messages Settings Modal -->
+    <div id="disappearing-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-wa-panelDark w-full max-w-md rounded-2xl shadow-2xl border border-wa-borderLight dark:border-wa-borderDark overflow-hidden animate-msg">
+            <div class="px-5 py-4 bg-wa-teal text-white flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <i class="fas fa-stopwatch text-lg"></i>
+                    <h3 class="font-bold text-base">وضع الاختفاء (رسائل مؤقتة)</h3>
+                </div>
+                <button onclick="closeDisappearingModal()" class="hover:opacity-80"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="p-5 space-y-4">
+                <p class="text-xs text-wa-subLight dark:text-wa-subDark leading-relaxed">
+                    عند تفعيل وضع الاختفاء، ستختفي الرسائل الجديدة تلقائياً بعد انتهاء المدة المحددة مع عداد تنازلي وتأثير تلاشي ناعم.
+                </p>
+
+                <div id="disappearing-options" class="space-y-2">
+                    <button type="button" data-seconds="0" onclick="selectDisappearingDuration(0)" class="disappearing-opt w-full px-4 py-2.5 rounded-xl border border-wa-borderLight dark:border-wa-borderDark hover:bg-wa-hoverLight dark:hover:bg-wa-hoverDark flex items-center justify-between text-sm transition">
+                        <span class="font-medium">إيقاف (رسائل دائمة)</span>
+                        <i class="fas fa-ban text-wa-subLight"></i>
+                    </button>
+                    <button type="button" data-seconds="5" onclick="selectDisappearingDuration(5)" class="disappearing-opt w-full px-4 py-2.5 rounded-xl border border-wa-borderLight dark:border-wa-borderDark hover:bg-wa-hoverLight dark:hover:bg-wa-hoverDark flex items-center justify-between text-sm transition">
+                        <span class="font-medium">5 ثوانٍ <span class="text-[11px] text-amber-500 font-normal">(تجربة سريعة)</span></span>
+                        <span class="text-xs text-wa-subLight">5s</span>
+                    </button>
+                    <button type="button" data-seconds="15" onclick="selectDisappearingDuration(15)" class="disappearing-opt w-full px-4 py-2.5 rounded-xl border border-wa-borderLight dark:border-wa-borderDark hover:bg-wa-hoverLight dark:hover:bg-wa-hoverDark flex items-center justify-between text-sm transition">
+                        <span class="font-medium">15 ثانية</span>
+                        <span class="text-xs text-wa-subLight">15s</span>
+                    </button>
+                    <button type="button" data-seconds="60" onclick="selectDisappearingDuration(60)" class="disappearing-opt w-full px-4 py-2.5 rounded-xl border border-wa-borderLight dark:border-wa-borderDark hover:bg-wa-hoverLight dark:hover:bg-wa-hoverDark flex items-center justify-between text-sm transition">
+                        <span class="font-medium">دقيقة واحدة</span>
+                        <span class="text-xs text-wa-subLight">1m</span>
+                    </button>
+                    <button type="button" data-seconds="86400" onclick="selectDisappearingDuration(86400)" class="disappearing-opt w-full px-4 py-2.5 rounded-xl border border-wa-borderLight dark:border-wa-borderDark hover:bg-wa-hoverLight dark:hover:bg-wa-hoverDark flex items-center justify-between text-sm transition">
+                        <span class="font-medium">24 ساعة</span>
+                        <span class="text-xs text-wa-subLight">24h</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- App & Chat Wallpaper Studio Modal -->
+    <div id="wallpaper-modal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-wa-panelDark w-full max-w-lg rounded-2xl shadow-2xl border border-wa-borderLight dark:border-wa-borderDark overflow-hidden animate-msg">
+            <div class="px-5 py-4 bg-wa-teal text-white flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <i class="fas fa-image text-lg"></i>
+                    <h3 class="font-bold text-base">استوديو خلفية التطبيق</h3>
+                </div>
+                <button onclick="closeWallpaperModal()" class="hover:opacity-80"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="p-5 space-y-4 max-h-[80vh] overflow-y-auto">
+                <p class="text-xs text-wa-subLight dark:text-wa-subDark">
+                    اختر خلفية للتطبيق بالكامل أو ارفع صورة من جهازك وتحكم في درجة التعتيم.
+                </p>
+
+                <!-- Preset Wallpapers Grid -->
+                <div id="wallpaper-presets-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                    <!-- Populated via JS -->
+                </div>
+
+                <!-- Custom Image Upload -->
+                <div class="pt-1 flex flex-wrap items-center justify-between gap-2">
+                    <button type="button" onclick="document.getElementById('custom-wallpaper-input').click()"
+                        class="px-3.5 py-2 rounded-xl bg-wa-headerLight dark:bg-wa-headerDark hover:bg-wa-hoverLight dark:hover:bg-wa-hoverDark border border-wa-borderLight dark:border-wa-borderDark text-xs font-bold flex items-center gap-2 transition">
+                        <i class="fas fa-upload text-wa-teal"></i>
+                        <span>رفع صورة خلفية</span>
+                    </button>
+                    <input type="file" id="custom-wallpaper-input" accept="image/*" class="hidden" onchange="handleCustomWallpaperUpload(event)">
+                    <span id="custom-wallpaper-status" class="text-[11px] text-wa-subLight dark:text-wa-subDark"></span>
+                </div>
+
+                <!-- Dimming Slider -->
+                <div class="space-y-1.5 pt-1">
+                    <div class="flex items-center justify-between text-xs">
+                        <span class="font-semibold">تعتيم الخلفية لوضوح القراءة</span>
+                        <span id="wallpaper-dim-value" class="font-mono text-wa-teal font-bold">22%</span>
+                    </div>
+                    <input id="wallpaper-dim-slider" type="range" min="0" max="75" value="22" oninput="updateWallpaperDimming(this.value)"
+                        class="w-full accent-wa-teal cursor-pointer">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Phone Contacts Modal -->
+    <div id="contacts-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-wa-panelDark w-full max-w-md rounded-2xl shadow-2xl border border-wa-borderLight dark:border-wa-borderDark overflow-hidden animate-msg">
+            <div class="px-5 py-4 bg-wa-teal text-white flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <i class="fas fa-address-book text-lg"></i>
+                    <h3 class="font-bold text-base">جهات اتصال الهاتف</h3>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button onclick="syncPhoneContacts()" title="مزامنة جهات الاتصال" class="w-8 h-8 rounded-full hover:bg-white/15 flex items-center justify-center text-sm">
+                        <i id="sync-contacts-icon" class="fas fa-sync-alt"></i>
+                    </button>
+                    <button onclick="closeContactsModal()" class="hover:opacity-80"><i class="fas fa-times"></i></button>
+                </div>
+            </div>
+
+            <div class="p-4 space-y-3 max-h-[78vh] flex flex-col">
+                <div class="relative">
+                    <i class="fas fa-search absolute right-3 top-1/2 -translate-y-1/2 text-wa-subLight text-xs"></i>
+                    <input id="contacts-search-input" type="text" oninput="renderContactsList()" placeholder="ابحث بالاسم أو رقم الهاتف..."
+                        class="w-full pr-9 pl-3 py-2 rounded-xl bg-wa-headerLight dark:bg-wa-headerDark text-xs focus:outline-none focus:ring-1 focus:ring-wa-teal">
+                </div>
+
+                <!-- Add New Contact Collapsible Box -->
+                <div class="p-3 rounded-xl bg-wa-headerLight/70 dark:bg-wa-headerDark/70 border border-wa-borderLight dark:border-wa-borderDark space-y-2">
+                    <div class="text-xs font-bold text-wa-teal flex items-center gap-1.5">
+                        <i class="fas fa-plus-circle"></i> إضافة جهة اتصال جديدة
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <input id="new-contact-name" type="text" placeholder="الاسم" class="px-3 py-1.5 rounded-lg bg-white dark:bg-wa-panelDark border border-wa-borderLight dark:border-wa-borderDark text-xs focus:outline-none">
+                        <input id="new-contact-phone" type="tel" placeholder="+20 100 000 0000" class="px-3 py-1.5 rounded-lg bg-white dark:bg-wa-panelDark border border-wa-borderLight dark:border-wa-borderDark text-xs focus:outline-none">
+                    </div>
+                    <button onclick="addPhoneContact()" class="w-full py-1.5 rounded-lg bg-wa-teal hover:bg-wa-tealDark text-white text-xs font-bold transition">
+                        حفظ جهة الاتصال
+                    </button>
+                </div>
+
+                <!-- Contacts List -->
+                <div id="contacts-list" class="flex-1 overflow-y-auto divide-y divide-wa-borderLight/60 dark:divide-wa-borderDark/60 pr-0.5">
+                    <!-- Populated via JS -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Friend Requests Modal -->
+    <div id="friend-requests-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-wa-panelDark w-full max-w-md rounded-2xl shadow-2xl border border-wa-borderLight dark:border-wa-borderDark overflow-hidden animate-msg">
+            <div class="px-5 py-4 bg-wa-teal text-white flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <i class="fas fa-user-friends text-lg"></i>
+                    <h3 class="font-bold text-base">طلبات الصداقة</h3>
+                </div>
+                <button onclick="closeFriendRequestsModal()" class="hover:opacity-80"><i class="fas fa-times"></i></button>
+            </div>
+
+            <!-- Tabs -->
+            <div class="grid grid-cols-2 border-b border-wa-borderLight dark:border-wa-borderDark bg-wa-headerLight dark:bg-wa-headerDark text-xs font-bold">
+                <button id="tab-incoming-req" onclick="switchFriendTab('incoming')" class="py-2.5 border-b-2 border-wa-teal text-wa-teal flex items-center justify-center gap-1.5">
+                    <span>الطلبات الواردة</span>
+                    <span id="modal-incoming-count" class="px-1.5 py-0.2 rounded-full bg-rose-500 text-white text-[10px]">0</span>
+                </button>
+                <button id="tab-add-friend" onclick="switchFriendTab('add')" class="py-2.5 border-b-2 border-transparent text-wa-subLight dark:text-wa-subDark flex items-center justify-center gap-1.5">
+                    <i class="fas fa-user-plus"></i>
+                    <span>إضافة صديق والمرسلة</span>
+                </button>
+            </div>
+
+            <div class="p-4 max-h-[75vh] overflow-y-auto space-y-4">
+                <!-- Incoming Tab -->
+                <div id="incoming-requests-panel" class="space-y-2.5"></div>
+
+                <!-- Add Friend & Sent Tab -->
+                <div id="add-friend-panel" class="hidden space-y-4">
+                    <div class="p-3 rounded-xl bg-wa-headerLight/70 dark:bg-wa-headerDark/70 border border-wa-borderLight dark:border-wa-borderDark space-y-2">
+                        <label class="text-xs font-bold text-wa-teal block">إرسال طلب صداقة جديد</label>
+                        <div class="flex gap-2">
+                            <input id="friend-search-input" type="text" placeholder="اكتب اسم الصديق أو رقمه..."
+                                class="flex-1 px-3 py-2 rounded-lg bg-white dark:bg-wa-panelDark border border-wa-borderLight dark:border-wa-borderDark text-xs focus:outline-none">
+                            <button onclick="sendCustomFriendRequest()" class="px-3.5 py-2 rounded-lg bg-wa-teal hover:bg-wa-tealDark text-white text-xs font-bold shrink-0">
+                                إرسال
+                            </button>
+                        </div>
+                    </div>
+
+                    <div>
+                        <h4 class="text-xs font-bold text-wa-subLight dark:text-wa-subDark mb-2">أشخاص قد تعرفهم</h4>
+                        <div id="suggested-friends-list" class="space-y-2"></div>
+                    </div>
+
+                    <div id="sent-requests-section" class="hidden">
+                        <h4 class="text-xs font-bold text-wa-subLight dark:text-wa-subDark mb-2">الطلبات المرسلة</h4>
+                        <div id="sent-requests-list" class="space-y-2"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- New Chat Modal -->
+    <div id="new-chat-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-wa-panelDark w-full max-w-md rounded-2xl shadow-2xl border border-wa-borderLight dark:border-wa-borderDark overflow-hidden animate-msg">
+            <div class="px-5 py-4 bg-wa-teal text-white flex items-center justify-between">
+                <h3 class="font-bold text-base">محادثة جديدة</h3>
+                <button onclick="closeNewChatModal()" class="hover:opacity-80"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="p-4 space-y-3 max-h-[70vh] overflow-y-auto">
+                <input id="new-chat-name" type="text" placeholder="اسم جهة الاتصال أو المجموعة..."
+                    class="w-full px-3.5 py-2 rounded-xl bg-wa-headerLight dark:bg-wa-headerDark text-sm focus:outline-none focus:ring-1 focus:ring-wa-teal">
+                <button onclick="createNewChat()" class="w-full py-2.5 rounded-xl bg-wa-teal hover:bg-wa-tealDark text-white font-semibold text-sm transition">
+                    بدء الدردشة
+                </button>
+                <div class="pt-2 border-t border-wa-borderLight dark:border-wa-borderDark">
+                    <p class="text-xs text-wa-subLight dark:text-wa-subDark mb-2">جهات اتصال مقترحة</p>
+                    <div id="suggested-contacts" class="space-y-1.5"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Contact Info Modal -->
+    <div id="contact-info-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-wa-panelDark w-full max-w-sm rounded-2xl shadow-2xl border border-wa-borderLight dark:border-wa-borderDark overflow-hidden animate-msg">
+            <div class="px-5 py-4 bg-wa-headerLight dark:bg-wa-headerDark flex items-center justify-between border-b border-wa-borderLight dark:border-wa-borderDark">
+                <h3 class="font-bold text-base">معلومات جهة الاتصال</h3>
+                <button onclick="closeContactInfo()" class="text-wa-subLight hover:text-wa-textLight"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="p-6 flex flex-col items-center text-center space-y-3">
+                <div id="info-avatar" class="w-24 h-24 rounded-full flex items-center justify-center text-white text-3xl font-bold shadow-md"></div>
+                <div>
+                    <h4 id="info-name" class="text-lg font-bold"></h4>
+                    <p id="info-phone" class="text-xs text-wa-subLight dark:text-wa-subDark mt-0.5"></p>
+                </div>
+                <div class="w-full bg-wa-headerLight dark:bg-wa-headerDark rounded-xl p-3 text-right">
+                    <span class="text-[11px] text-wa-teal font-semibold block mb-0.5">الحالة</span>
+                    <p id="info-about" class="text-sm"></p>
+                </div>
+                <div class="w-full bg-amber-500/10 border border-amber-500/20 rounded-xl p-3 text-right flex items-center justify-between">
+                    <div>
+                        <span class="text-[11px] text-amber-600 dark:text-amber-400 font-semibold block">وضع الاختفاء</span>
+                        <p id="info-disappearing" class="text-xs mt-0.5"></p>
+                    </div>
+                    <button onclick="closeContactInfo(); openDisappearingModal();" class="text-xs font-bold text-amber-600 dark:text-amber-400 underline">تعديل</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Call Modal (Voice / Video Simulation) -->
+    <div id="call-modal" class="hidden fixed inset-0 z-50 bg-slate-900/95 text-white flex flex-col items-center justify-between p-8 select-none">
+        <div class="text-center mt-6">
+            <span id="call-type-label" class="text-xs uppercase tracking-widest text-emerald-400 font-semibold">مكالمة صوتية</span>
+            <h2 id="call-contact-name" class="text-2xl font-bold mt-2"></h2>
+            <p id="call-status-text" class="text-sm text-slate-400 mt-1">جاري الاتصال...</p>
+        </div>
+
+        <div class="relative flex items-center justify-center">
+            <div class="w-36 h-36 rounded-full bg-emerald-500/20 animate-ping absolute"></div>
+            <div id="call-avatar" class="w-32 h-32 rounded-full flex items-center justify-center text-4xl font-bold shadow-2xl relative z-10"></div>
+        </div>
+
+        <div class="flex items-center gap-6 mb-6">
+            <button onclick="toggleMuteCall()" id="mute-call-btn" class="w-14 h-14 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-xl transition">
+                <i class="fas fa-microphone"></i>
+            </button>
+            <button onclick="endCall()" class="w-16 h-16 rounded-full bg-rose-600 hover:bg-rose-700 flex items-center justify-center text-2xl shadow-lg transition">
+                <i class="fas fa-phone-slash"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-20 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-xs px-4 py-2.5 rounded-full shadow-xl opacity-0 pointer-events-none transition-opacity duration-300 z-[70] flex items-center gap-2">
+        <i class="fas fa-info-circle text-emerald-400"></i>
+        <span id="toast-text"></span>
+    </div>
+
+    <script>
+        // --- Current User Profile & Account State ---
+        let currentUser = {
+            name: 'يوسف أحمد',
+            handle: 'youssef@flexchat.app',
+            about: 'مشغول بالكود والبرمجة 🚀',
+            avatarColor: '#008069',
+            avatarImg: null
+        };
+
+        let signupDraftAvatar = {
+            color: '#008069',
+            img: null
+        };
+
+        // --- App & Chat Wallpaper State ---
+        const WALLPAPER_PRESETS = [
+            { id: 'wp-neon-cyber', name: 'نيون سايبر', previewClass: 'wp-neon-cyber' },
+            { id: 'wp-aurora', name: 'شفق قطبي', previewClass: 'wp-aurora' },
+            { id: 'wp-ocean-waves', name: 'أمواج المحيط', previewClass: 'wp-ocean-waves' },
+            { id: 'wp-starry-night', name: 'ليالي النجوم', previewClass: 'wp-starry-night' },
+            { id: 'wp-royal-gold', name: 'ذهبي ملكي', previewClass: 'wp-royal-gold' },
+            { id: 'wp-pastel-mint', name: 'باستيل نعناع', previewClass: 'wp-pastel-mint' },
+            { id: 'wp-solid-emerald', name: 'زمردي داكن', previewClass: 'wp-solid-emerald' },
+            { id: 'wp-classic', name: 'كلاسيكي', previewClass: 'wp-classic-light' }
+        ];
+
+        let wallpaperSettings = {
+            presetId: 'wp-neon-cyber',
+            customImage: null,
+            dimPercent: 22
+        };
+
+        // --- Phone Contacts State ---
+        let phoneContacts = [
+            { id: 'pc1', name: 'سارة محمود', phone: '+20 100 452 8810', status: 'متاحة الآن', registered: true, chatId: 1 },
+            { id: 'pc2', name: 'فريق التطوير', phone: '+20 112 980 3312', status: 'مجموعة نشطة', registered: true, chatId: 2 },
+            { id: 'pc3', name: 'مريم حسن', phone: '+20 109 774 2190', status: 'في اجتماع', registered: true, chatId: 3 },
+            { id: 'pc4', name: 'عمر خالد', phone: '+20 122 519 6044', status: 'مشغول', registered: true, chatId: 4 },
+            { id: 'pc5', name: 'كريم عبد الله', phone: '+20 101 883 4519', status: 'غير مسجل في التطبيق', registered: false, chatId: null },
+            { id: 'pc6', name: 'نورهان علي', phone: '+20 155 302 9914', status: 'غير مسجلة في التطبيق', registered: false, chatId: null }
+        ];
+
+        // --- Friend Requests State ---
+        let incomingFriendRequests = [
+            {
+                id: 'fr-in-1',
+                name: 'ليلى إبراهيم',
+                phone: '+20 106 319 7740',
+                about: 'مصممة واجهات وتجربة مستخدم 🎨',
+                color: '#db2777',
+                mutualFriends: 4,
+                note: 'أهلاً يوسف! حابة نتواصل هنا.'
+            },
+            {
+                id: 'fr-in-2',
+                name: 'طارق منصور',
+                phone: '+20 114 602 1185',
+                about: 'مطور تطبيقات ويب',
+                color: '#2563eb',
+                mutualFriends: 2,
+                note: 'السلام عليكم، ممكن نكون أصدقاء؟'
+            }
+        ];
+
+        let sentFriendRequests = [];
+
+        let suggestedFriends = [
+            { id: 'sf-1', name: 'آية سمير', phone: '+20 102 990 1245', about: 'عاشقة التصوير والسفر', color: '#9333ea', mutualFriends: 5 },
+            { id: 'sf-2', name: 'محمود جلال', phone: '+20 120 441 8820', about: 'مهندس برمجيات', color: '#0d9488', mutualFriends: 3 },
+            { id: 'sf-3', name: 'دينا عادل', phone: '+20 111 735 6092', about: 'إدارة مشاريع تقنية', color: '#ea580c', mutualFriends: 6 }
+        ];
+
+        // --- Sample Chats & Messages Data ---
+        let chats = [
+            {
+                id: 1,
+                name: 'سارة محمود',
+                phone: '+20 100 452 8810',
+                avatarColor: '#e11d48',
+                status: 'متصل الآن',
+                about: 'الحمد لله دائماً وأبداً 🌸',
+                unread: 2,
+                disappearingSeconds: 0,
+                messages: [
+                    { id: 101, sender: 'them', text: 'أهلاً يوسف! عامل إيه النهاردة؟', time: '10:15 ص', status: 'read', type: 'text', expiresAt: null, duration: 0 },
+                    { id: 102, sender: 'me', text: 'أهلاً سارة، الحمد لله تمام. شغال على مشروع فلكس شات (FlexChat).', time: '10:16 ص', status: 'read', type: 'text', expiresAt: null, duration: 0 },
+                    { id: 103, sender: 'them', text: 'تحفة بجد! جربت تضيف وضع الاختفاء والخلفيات؟', time: '10:17 ص', status: 'read', type: 'text', expiresAt: null, duration: 0 },
+                    { id: 104, sender: 'them', text: 'مستنية أشوف الشكل النهائي 🔥', time: '10:17 ص', status: 'delivered', type: 'text', expiresAt: null, duration: 0 }
+                ]
+            },
+            {
+                id: 2,
+                name: 'فريق التطوير',
+                phone: '+20 112 980 3312',
+                avatarColor: '#0284c7',
+                status: 'سارة، عمر، وأنت',
+                about: 'مجموعة عمل تطوير فلكس شات (FlexChat)',
+                unread: 0,
+                disappearingSeconds: 0,
+                messages: [
+                    { id: 201, sender: 'them', text: 'تم رفع النسخة التجريبية للواجهة بنجاح.', time: '09:00 ص', status: 'read', type: 'text', expiresAt: null, duration: 0 },
+                    { id: 202, sender: 'me', text: 'عاش يا شباب، الأداء ممتاز جداً.', time: '09:05 ص', status: 'read', type: 'text', expiresAt: null, duration: 0 }
+                ]
+            },
+            {
+                id: 3,
+                name: 'مريم حسن',
+                phone: '+20 109 774 2190',
+                avatarColor: '#7c3aed',
+                status: 'آخر ظهور اليوم الساعة 08:30 ص',
+                about: 'مصممة جرافيك 🎨',
+                unread: 1,
+                disappearingSeconds: 0,
+                messages: [
+                    { id: 301, sender: 'them', text: 'بعتلك التصميم الجديد للواجهة، قولي رأيك.', time: '08:25 ص', status: 'delivered', type: 'text', expiresAt: null, duration: 0 }
+                ]
+            },
+            {
+                id: 4,
+                name: 'عمر خالد',
+                phone: '+20 122 519 6044',
+                avatarColor: '#d97706',
+                status: 'متصل الآن',
+                about: 'مطور Full-Stack',
+                unread: 0,
+                disappearingSeconds: 0,
+                messages: [
+                    { id: 401, sender: 'me', text: 'جاهز نراجع الـ API بالليل؟', time: 'أمس', status: 'read', type: 'text', expiresAt: null, duration: 0 },
+                    { id: 402, sender: 'them', text: 'أكيد، الساعة 9 تمام.', time: 'أمس', status: 'read', type: 'text', expiresAt: null, duration: 0 }
+                ]
+            }
+        ];
+
+        let activeChatId = null;
+        let onlyUnreadFilter = false;
+        let ghostMode = false;
+        let recordingInterval = null;
+        let recordingSeconds = 0;
+        let callTimerInterval = null;
+        let isMuted = false;
+        let disappearingTickInterval = null;
+        const STORAGE_KEY = 'flexchat_state_v1';
+
+        function saveAppState() {
+            try {
+                const isDark = document.documentElement.classList.contains('dark');
+                const isLoggedIn = document.getElementById('auth-screen')?.classList.contains('hidden') ?? true;
+
+                // Strip temporary animation flags and exclude huge base64 custom images if quota is tight
+                const sanitizedChats = chats.map(chat => ({
+                    ...chat,
+                    messages: (chat.messages || []).map(msg => {
+                        const { _fadingOut, mediaUrl, ...rest } = msg;
+                        return {
+                            ...rest,
+                            mediaUrl: mediaUrl && mediaUrl.length < 180000 ? mediaUrl : (msg.type === 'image' ? 'https://placehold.co/320x220/008069/ffffff?text=FlexChat+Photo' : mediaUrl)
+                        };
+                    })
+                }));
+
+                const safeWallpaper = {
+                    ...wallpaperSettings,
+                    customImage: wallpaperSettings.customImage && wallpaperSettings.customImage.length < 250000 ? wallpaperSettings.customImage : null
+                };
+
+                const safeUser = {
+                    ...currentUser,
+                    avatarImg: currentUser.avatarImg && currentUser.avatarImg.length < 180000 ? currentUser.avatarImg : null
+                };
+
+                const payload = {
+                    isLoggedIn,
+                    isDark,
+                    ghostMode,
+                    activeChatId,
+                    currentUser: safeUser,
+                    wallpaperSettings: safeWallpaper,
+                    phoneContacts,
+                    incomingFriendRequests,
+                    sentFriendRequests,
+                    suggestedFriends,
+                    chats: sanitizedChats
+                };
+
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+            } catch (err) {
+                console.warn('تعذر حفظ البيانات في التخزين المحلي:', err);
+            }
+        }
+
+        function loadSavedAppState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) return false;
+                const data = JSON.parse(raw);
+                if (!data || typeof data !== 'object') return false;
+
+                if (data.currentUser) {
+                    currentUser = { ...currentUser, ...data.currentUser };
+                }
+                if (data.wallpaperSettings) {
+                    wallpaperSettings = { ...wallpaperSettings, ...data.wallpaperSettings };
+                }
+                if (Array.isArray(data.phoneContacts) && data.phoneContacts.length > 0) {
+                    phoneContacts = data.phoneContacts;
+                }
+                if (Array.isArray(data.incomingFriendRequests)) {
+                    incomingFriendRequests = data.incomingFriendRequests;
+                }
+                if (Array.isArray(data.sentFriendRequests)) {
+                    sentFriendRequests = data.sentFriendRequests;
+                }
+                if (Array.isArray(data.suggestedFriends)) {
+                    suggestedFriends = data.suggestedFriends;
+                }
+                if (Array.isArray(data.chats) && data.chats.length > 0) {
+                    const now = Date.now();
+                    chats = data.chats.map(chat => ({
+                        ...chat,
+                        messages: (chat.messages || []).filter(m => !m.expiresAt || m.expiresAt > now).map(m => {
+                            const { _fadingOut, ...cleanMsg } = m;
+                            return cleanMsg;
+                        })
+                    }));
+                }
+
+                if (typeof data.isDark === 'boolean') {
+                    document.documentElement.classList.toggle('dark', data.isDark);
+                    const icon = document.getElementById('theme-icon');
+                    const authIcon = document.getElementById('auth-theme-icon');
+                    if (icon) icon.className = data.isDark ? 'fas fa-sun text-base text-amber-400' : 'fas fa-moon text-base';
+                    if (authIcon) authIcon.className = data.isDark ? 'fas fa-sun text-amber-300' : 'fas fa-moon text-amber-300';
+                }
+
+                if (typeof data.ghostMode === 'boolean' && data.ghostMode !== ghostMode) {
+                    toggleGhostMode();
+                }
+
+                if (data.isLoggedIn) {
+                    document.getElementById('auth-screen')?.classList.add('hidden');
+                }
+
+                if (data.activeChatId && chats.some(c => c.id === data.activeChatId)) {
+                    activeChatId = data.activeChatId;
+                }
+
+                return true;
+            } catch (err) {
+                console.warn('تعذر استرجاع البيانات المحفوظة:', err);
+                return false;
+            }
+        }
+
+        const emojis = [
+            '😀','😂','🥰','😎','🤩','😜','🤔','😴','🥳','😭','😡','👍','👎','👏','🙏','🔥','❤️','💯','🚀','✨','🎉','✅','👀','💬','📱','🎧','📷','📍'
+        ];
+
+        // --- Initialization ---
+        window.addEventListener('DOMContentLoaded', () => {
+            initEmojiPicker();
+            loadSavedAppState();
+            applyWallpaper();
+            renderWallpaperPresets();
+            updateCurrentUserUI();
+            renderChatList();
+            updateFriendRequestBadge();
+            startDisappearingTicker();
+
+            if (activeChatId && !document.getElementById('auth-screen')?.classList.contains('hidden')) {
+                // Keep chat ready behind auth screen
+            } else if (activeChatId) {
+                openChat(activeChatId);
+            }
+
+            document.addEventListener('click', () => {
+                closeAllDropdowns();
+            });
+        });
+
+        // --- Facebook-Style Login & Account Creation Functions ---
+        function togglePasswordVisibility(inputId, btn) {
+            const input = document.getElementById(inputId);
+            const icon = btn.querySelector('i');
+            if (!input || !icon) return;
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.classList.remove('fa-eye');
+                icon.classList.add('fa-eye-slash');
+            } else {
+                input.type = 'password';
+                icon.classList.remove('fa-eye-slash');
+                icon.classList.add('fa-eye');
+            }
+        }
+
+        function handleLoginSubmit() {
+            const idInput = document.getElementById('login-identifier-input');
+            const passInput = document.getElementById('login-password-input');
+            const errEl = document.getElementById('login-error-msg');
+            const identifier = (idInput.value || '').trim();
+            const password = (passInput.value || '').trim();
+
+            if (!identifier || !password) {
+                errEl.classList.remove('hidden');
+                return;
+            }
+            errEl.classList.add('hidden');
+
+            currentUser.handle = identifier;
+            if (!currentUser.name || currentUser.name === 'مستخدم جديد') {
+                currentUser.name = identifier.split('@')[0] || 'مستخدم';
+            }
+
+            updateCurrentUserUI();
+            document.getElementById('auth-screen').classList.add('hidden');
+            saveAppState();
+            showToast(`مرحباً بك في فلكس شات (FlexChat)، ${currentUser.name}!`);
+        }
+
+        function openSignupModal() {
+            signupDraftAvatar = {
+                color: currentUser.avatarColor || '#008069',
+                img: null
+            };
+            document.getElementById('signup-name-input').value = '';
+            document.getElementById('signup-email-input').value = '';
+            document.getElementById('signup-password-input').value = '';
+            document.getElementById('signup-about-input').value = 'مرحباً! أنا أستخدم فلكس شات (FlexChat)';
+            document.getElementById('signup-error-msg').classList.add('hidden');
+            updateSignupPreviewInitial();
+            document.getElementById('signup-modal').classList.remove('hidden');
+        }
+
+        function closeSignupModal() {
+            document.getElementById('signup-modal').classList.add('hidden');
+        }
+
+        function selectSignupColor(color) {
+            signupDraftAvatar.color = color;
+            signupDraftAvatar.img = null;
+            updateSignupPreviewInitial();
+        }
+
+        function handleSignupAvatarUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                signupDraftAvatar.img = e.target.result;
+                updateSignupPreviewInitial();
+            };
+            reader.readAsDataURL(file);
+            event.target.value = '';
+        }
+
+        function updateSignupPreviewInitial() {
+            const preview = document.getElementById('signup-avatar-preview');
+            const nameVal = (document.getElementById('signup-name-input').value || '').trim();
+            const initial = nameVal ? nameVal.charAt(0) : 'ي';
+
+            if (signupDraftAvatar.img) {
+                preview.style.backgroundColor = 'transparent';
+                preview.innerHTML = `<img src="${signupDraftAvatar.img}" alt="Avatar" class="w-full h-full object-cover">`;
+            } else {
+                preview.style.backgroundColor = signupDraftAvatar.color;
+                preview.innerHTML = initial;
+            }
+        }
+
+        function completeAccountCreation() {
+            const name = (document.getElementById('signup-name-input').value || '').trim();
+            const handle = (document.getElementById('signup-email-input').value || '').trim();
+            const password = (document.getElementById('signup-password-input').value || '').trim();
+            const about = (document.getElementById('signup-about-input').value || '').trim();
+            const errEl = document.getElementById('signup-error-msg');
+
+            if (!name || !handle || !password) {
+                errEl.textContent = 'يرجى إدخال الاسم الكامل، البريد الإلكتروني أو اسم المستخدم، وكلمة السر.';
+                errEl.classList.remove('hidden');
+                return;
+            }
+
+            errEl.classList.add('hidden');
+            currentUser = {
+                name,
+                handle,
+                about: about || 'مرحباً! أنا أستخدم فلكس شات (FlexChat)',
+                avatarColor: signupDraftAvatar.color,
+                avatarImg: signupDraftAvatar.img
+            };
+
+            updateCurrentUserUI();
+            closeSignupModal();
+            document.getElementById('auth-screen').classList.add('hidden');
+            saveAppState();
+            showToast(`تم إنشاء حسابك في فلكس شات (FlexChat)، أهلاً ${currentUser.name}!`);
+        }
+
+        function openForgotPasswordModal() {
+            const currentId = (document.getElementById('login-identifier-input').value || '').trim();
+            document.getElementById('forgot-identifier-input').value = currentId;
+            document.getElementById('forgot-password-modal').classList.remove('hidden');
+        }
+
+        function closeForgotPasswordModal() {
+            document.getElementById('forgot-password-modal').classList.add('hidden');
+        }
+
+        function submitForgotPassword() {
+            const val = (document.getElementById('forgot-identifier-input').value || '').trim();
+            if (!val) {
+                showToast('أدخل البريد الإلكتروني أو اسم المستخدم أولاً');
+                return;
+            }
+            closeForgotPasswordModal();
+            showToast(`تم إرسال رابط استعادة كلمة السر إلى ${val}`);
+        }
+
+        function logoutUser() {
+            document.getElementById('auth-screen').classList.remove('hidden');
+            saveAppState();
+            showToast('تم تسجيل الخروج مع حفظ جميع رسائلك ومحادثاتك');
+        }
+
+        // --- Current User Profile UI Sync ---
+        function updateCurrentUserUI() {
+            const initial = (currentUser.name || 'م').charAt(0);
+            const avatarTargets = [
+                document.getElementById('current-user-avatar'),
+                document.getElementById('drawer-avatar')
+            ];
+
+            avatarTargets.forEach((el, idx) => {
+                if (!el) return;
+                if (currentUser.avatarImg) {
+                    el.style.backgroundColor = 'transparent';
+                    el.innerHTML = `<img src="${currentUser.avatarImg}" alt="${currentUser.name}" class="w-full h-full object-cover">`;
+                } else {
+                    el.style.backgroundColor = currentUser.avatarColor || '#008069';
+                    el.innerHTML = initial;
+                }
+                if (idx === 0) {
+                    el.className = 'w-10 h-10 rounded-full text-white flex items-center justify-center font-bold text-base shadow-sm group-hover:opacity-90 transition overflow-hidden';
+                } else {
+                    el.className = 'w-36 h-36 rounded-full text-white flex items-center justify-center text-5xl font-bold shadow-lg overflow-hidden';
+                }
+            });
+
+            const nameEl = document.getElementById('current-user-name');
+            const handleEl = document.getElementById('current-user-handle');
+            const profileNameInput = document.getElementById('profile-name-input');
+            const profileHandleDisp = document.getElementById('profile-handle-display');
+            const profileAboutInput = document.getElementById('profile-about-input');
+
+            if (nameEl) nameEl.textContent = currentUser.name;
+            if (handleEl) handleEl.textContent = currentUser.handle;
+            if (profileNameInput) profileNameInput.value = currentUser.name;
+            if (profileHandleDisp) profileHandleDisp.textContent = currentUser.handle;
+            if (profileAboutInput) profileAboutInput.value = currentUser.about;
+        }
+
+        function saveProfileDetails() {
+            const newName = (document.getElementById('profile-name-input').value || '').trim();
+            const newAbout = (document.getElementById('profile-about-input').value || '').trim();
+            if (newName) currentUser.name = newName;
+            if (newAbout) currentUser.about = newAbout;
+            updateCurrentUserUI();
+            saveAppState();
+            showToast('تم حفظ بيانات الملف الشخصي');
+        }
+
+        function handleDrawerAvatarUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                currentUser.avatarImg = e.target.result;
+                updateCurrentUserUI();
+                saveAppState();
+                showToast('تم تحديث صورة الملف الشخصي');
+            };
+            reader.readAsDataURL(file);
+            event.target.value = '';
+        }
+
+        // --- Theme & Ghost Mode ---
+        function toggleTheme() {
+            const html = document.documentElement;
+            html.classList.toggle('dark');
+            const isDark = html.classList.contains('dark');
+            const icon = document.getElementById('theme-icon');
+            const authIcon = document.getElementById('auth-theme-icon');
+            if (icon) icon.className = isDark ? 'fas fa-sun text-base text-amber-400' : 'fas fa-moon text-base';
+            if (authIcon) authIcon.className = isDark ? 'fas fa-sun text-amber-300' : 'fas fa-moon text-amber-300';
+            applyWallpaper();
+            renderWallpaperPresets();
+            saveAppState();
+            showToast(isDark ? 'تم تفعيل الوضع الليلي' : 'تم تفعيل الوضع النهاري');
+        }
+
+        function toggleGhostMode() {
+            ghostMode = !ghostMode;
+            const btn = document.getElementById('ghost-mode-btn');
+            const banner = document.getElementById('ghost-banner');
+            const dot = document.getElementById('online-status-dot');
+            const menuText = document.getElementById('menu-ghost-text');
+
+            if (ghostMode) {
+                btn.classList.add('text-purple-500', 'bg-purple-500/10');
+                banner.classList.remove('hidden');
+                dot.classList.replace('bg-emerald-500', 'bg-slate-400');
+                if (menuText) menuText.textContent = 'إيقاف وضع الشبح';
+                showToast('تم تفعيل وضع الشبح 👻');
+            } else {
+                btn.classList.remove('text-purple-500', 'bg-purple-500/10');
+                banner.classList.add('hidden');
+                dot.classList.replace('bg-slate-400', 'bg-emerald-500');
+                if (menuText) menuText.textContent = 'تفعيل وضع الشبح';
+                showToast('تم إيقاف وضع الشبح');
+            }
+            if (activeChatId) renderMessages();
+            saveAppState();
+        }
+
+        // --- Global App & Chat Wallpaper Studio ---
+        function openWallpaperModal() {
+            renderWallpaperPresets();
+            document.getElementById('wallpaper-dim-slider').value = wallpaperSettings.dimPercent;
+            document.getElementById('wallpaper-dim-value').textContent = `${wallpaperSettings.dimPercent}%`;
+            document.getElementById('wallpaper-modal').classList.remove('hidden');
+        }
+
+        function closeWallpaperModal() {
+            document.getElementById('wallpaper-modal').classList.add('hidden');
+        }
+
+        function renderWallpaperPresets() {
+            const grid = document.getElementById('wallpaper-presets-grid');
+            if (!grid) return;
+            const isDark = document.documentElement.classList.contains('dark');
+
+            grid.innerHTML = WALLPAPER_PRESETS.map(wp => {
+                const isSelected = !wallpaperSettings.customImage && wallpaperSettings.presetId === wp.id;
+                const bgClass = wp.id === 'wp-classic'
+                    ? (isDark ? 'wp-classic-dark' : 'wp-classic-light')
+                    : wp.previewClass;
+
+                return `
+                    <button type="button" onclick="selectWallpaperPreset('${wp.id}')"
+                        class="group relative h-20 rounded-xl overflow-hidden border-2 transition text-right flex items-end p-2 ${isSelected ? 'border-wa-teal ring-2 ring-wa-teal/30' : 'border-wa-borderLight dark:border-wa-borderDark hover:border-wa-teal/60'}">
+                        <div class="absolute inset-0 ${bgClass}"></div>
+                        <div class="relative z-10 w-full px-1.5 py-0.5 rounded bg-black/55 text-white text-[11px] font-bold truncate">
+                            ${wp.name}
+                        </div>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function selectWallpaperPreset(presetId) {
+            wallpaperSettings.presetId = presetId;
+            wallpaperSettings.customImage = null;
+            document.getElementById('custom-wallpaper-status').textContent = '';
+            applyWallpaper();
+            renderWallpaperPresets();
+            saveAppState();
+            showToast('تم تغيير خلفية التطبيق');
+        }
+
+        function handleCustomWallpaperUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                wallpaperSettings.customImage = e.target.result;
+                document.getElementById('custom-wallpaper-status').textContent = `تم اختيار: ${file.name}`;
+                applyWallpaper();
+                renderWallpaperPresets();
+                saveAppState();
+                showToast('تم تعيين الصورة كخلفية للتطبيق');
+            };
+            reader.readAsDataURL(file);
+            event.target.value = '';
+        }
+
+        function updateWallpaperDimming(val) {
+            wallpaperSettings.dimPercent = Number(val);
+            document.getElementById('wallpaper-dim-value').textContent = `${wallpaperSettings.dimPercent}%`;
+            applyWallpaper();
+            saveAppState();
+        }
+
+        function applyWallpaper() {
+            const backdrop = document.getElementById('global-app-backdrop');
+            const dimmer = document.getElementById('global-app-dimmer');
+            if (!backdrop || !dimmer) return;
+
+            const isDark = document.documentElement.classList.contains('dark');
+            const allPresetClasses = WALLPAPER_PRESETS.map(w => w.previewClass).concat(['wp-classic-light', 'wp-classic-dark']);
+            backdrop.classList.remove(...allPresetClasses);
+
+            if (wallpaperSettings.customImage) {
+                backdrop.style.backgroundImage = `url("${wallpaperSettings.customImage}")`;
+                backdrop.style.backgroundColor = isDark ? '#0b141a' : '#efeae2';
+            } else {
+                backdrop.style.backgroundImage = '';
+                backdrop.style.backgroundColor = '';
+                const activePresetClass = wallpaperSettings.presetId === 'wp-classic'
+                    ? (isDark ? 'wp-classic-dark' : 'wp-classic-light')
+                    : wallpaperSettings.presetId;
+                backdrop.classList.add(activePresetClass);
+            }
+
+            const alpha = (wallpaperSettings.dimPercent / 100).toFixed(2);
+            const baseRgb = isDark ? '11, 20, 26' : '15, 23, 42';
+            dimmer.style.backgroundColor = `rgba(${baseRgb}, ${alpha})`;
+        }
+
+        // --- Phone Contacts ---
+        function openContactsModal() {
+            document.getElementById('contacts-search-input').value = '';
+            renderContactsList();
+            document.getElementById('contacts-modal').classList.remove('hidden');
+        }
+
+        function closeContactsModal() {
+            document.getElementById('contacts-modal').classList.add('hidden');
+        }
+
+        function renderContactsList() {
+            const container = document.getElementById('contacts-list');
+            const q = (document.getElementById('contacts-search-input').value || '').trim().toLowerCase();
+
+            const filtered = phoneContacts.filter(c =>
+                c.name.toLowerCase().includes(q) || c.phone.toLowerCase().includes(q)
+            );
+
+            if (filtered.length === 0) {
+                container.innerHTML = `<div class="py-8 text-center text-xs text-wa-subLight">لا توجد جهات اتصال مطابقة</div>`;
+                return;
+            }
+
+            container.innerHTML = filtered.map(c => {
+                const initial = c.name.charAt(0);
+                return `
+                    <div class="py-2.5 flex items-center justify-between gap-3">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <div class="w-10 h-10 rounded-full ${c.registered ? 'bg-wa-teal' : 'bg-slate-500'} text-white flex items-center justify-center font-bold text-sm shrink-0">
+                                ${initial}
+                            </div>
+                            <div class="min-w-0">
+                                <div class="text-sm font-semibold truncate">${escapeHtml(c.name)}</div>
+                                <div class="text-[11px] text-wa-subLight dark:text-wa-subDark font-mono" dir="ltr">${escapeHtml(c.phone)}</div>
+                                <div class="text-[10px] ${c.registered ? 'text-emerald-600 dark:text-emerald-400' : 'text-wa-subLight'}">${escapeHtml(c.status)}</div>
+                            </div>
+                        </div>
+                        ${c.registered
+                            ? `<button onclick="messagePhoneContact('${c.id}')" class="px-3 py-1.5 rounded-lg bg-wa-teal/15 hover:bg-wa-teal text-wa-teal hover:text-white text-xs font-bold transition shrink-0">
+                                مراسلة
+                               </button>`
+                            : `<button onclick="invitePhoneContact('${c.id}')" class="px-3 py-1.5 rounded-lg bg-wa-headerLight dark:bg-wa-headerDark hover:bg-wa-hoverLight text-xs font-semibold transition shrink-0">
+                                دعوة
+                               </button>`
+                        }
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function addPhoneContact() {
+            const nameInput = document.getElementById('new-contact-name');
+            const phoneInput = document.getElementById('new-contact-phone');
+            const name = (nameInput.value || '').trim();
+            const phone = (phoneInput.value || '').trim();
+
+            if (!name || !phone) {
+                showToast('أدخل الاسم ورقم الهاتف أولاً');
+                return;
+            }
+
+            const newId = Date.now();
+            const colors = ['#059669', '#2563eb', '#9333ea', '#e11d48', '#d97706'];
+            const color = colors[newId % colors.length];
+
+            const newChat = {
+                id: newId,
+                name,
+                phone,
+                avatarColor: color,
+                status: 'متصل الآن',
+                about: 'جهة اتصال جديدة',
+                unread: 0,
+                disappearingSeconds: 0,
+                messages: []
+            };
+            chats.unshift(newChat);
+
+            phoneContacts.unshift({
+                id: `pc-${newId}`,
+                name,
+                phone,
+                status: 'متاح على فلكس شات (FlexChat)',
+                registered: true,
+                chatId: newId
+            });
+
+            nameInput.value = '';
+            phoneInput.value = '';
+            renderChatList();
+            renderContactsList();
+            saveAppState();
+            showToast(`تمت إضافة ${name} إلى جهات الاتصال`);
+        }
+
+        function syncPhoneContacts() {
+            const icon = document.getElementById('sync-contacts-icon');
+            icon.classList.add('fa-spin');
+            setTimeout(() => {
+                icon.classList.remove('fa-spin');
+                renderContactsList();
+                showToast('تمت مزامنة جهات الاتصال بنجاح');
+            }, 650);
+        }
+
+        function messagePhoneContact(contactId) {
+            const contact = phoneContacts.find(c => c.id === contactId);
+            if (!contact) return;
+
+            let targetChatId = contact.chatId;
+            if (!targetChatId) {
+                const newId = Date.now();
+                chats.unshift({
+                    id: newId,
+                    name: contact.name,
+                    phone: contact.phone,
+                    avatarColor: '#008069',
+                    status: 'متصل الآن',
+                    about: contact.status,
+                    unread: 0,
+                    disappearingSeconds: 0,
+                    messages: []
+                });
+                contact.chatId = newId;
+                contact.registered = true;
+                targetChatId = newId;
+                renderChatList();
+            }
+
+            closeContactsModal();
+            openChat(targetChatId);
+        }
+
+        function invitePhoneContact(contactId) {
+            const contact = phoneContacts.find(c => c.id === contactId);
+            if (!contact) return;
+            showToast(`تم إرسال دعوة إلى ${contact.name} (${contact.phone})`);
+        }
+
+        // --- Friend Requests ---
+        function updateFriendRequestBadge() {
+            const count = incomingFriendRequests.length;
+            const badge = document.getElementById('friend-req-badge');
+            const modalCount = document.getElementById('modal-incoming-count');
+
+            if (badge) {
+                if (count > 0) {
+                    badge.textContent = count;
+                    badge.classList.remove('hidden');
+                } else {
+                    badge.classList.add('hidden');
+                }
+            }
+            if (modalCount) modalCount.textContent = count;
+        }
+
+        function openFriendRequestsModal(initialTab = 'incoming') {
+            updateFriendRequestBadge();
+            switchFriendTab(initialTab);
+            document.getElementById('friend-requests-modal').classList.remove('hidden');
+        }
+
+        function closeFriendRequestsModal() {
+            document.getElementById('friend-requests-modal').classList.add('hidden');
+        }
+
+        function switchFriendTab(tab) {
+            const incBtn = document.getElementById('tab-incoming-req');
+            const addBtn = document.getElementById('tab-add-friend');
+            const incPanel = document.getElementById('incoming-requests-panel');
+            const addPanel = document.getElementById('add-friend-panel');
+
+            if (tab === 'incoming') {
+                incBtn.className = 'py-2.5 border-b-2 border-wa-teal text-wa-teal flex items-center justify-center gap-1.5';
+                addBtn.className = 'py-2.5 border-b-2 border-transparent text-wa-subLight dark:text-wa-subDark flex items-center justify-center gap-1.5';
+                incPanel.classList.remove('hidden');
+                addPanel.classList.add('hidden');
+                renderIncomingRequests();
+            } else {
+                addBtn.className = 'py-2.5 border-b-2 border-wa-teal text-wa-teal flex items-center justify-center gap-1.5';
+                incBtn.className = 'py-2.5 border-b-2 border-transparent text-wa-subLight dark:text-wa-subDark flex items-center justify-center gap-1.5';
+                addPanel.classList.remove('hidden');
+                incPanel.classList.add('hidden');
+                renderSuggestedAndSentFriends();
+            }
+        }
+
+        function renderIncomingRequests() {
+            const container = document.getElementById('incoming-requests-panel');
+            updateFriendRequestBadge();
+
+            if (incomingFriendRequests.length === 0) {
+                container.innerHTML = `
+                    <div class="py-10 text-center space-y-2">
+                        <div class="w-12 h-12 rounded-full bg-wa-headerLight dark:bg-wa-headerDark mx-auto flex items-center justify-center text-wa-subLight">
+                            <i class="fas fa-user-check text-xl"></i>
+                        </div>
+                        <p class="text-xs text-wa-subLight dark:text-wa-subDark">لا توجد طلبات صداقة واردة حالياً</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = incomingFriendRequests.map(req => `
+                <div class="p-3.5 rounded-xl bg-wa-headerLight/75 dark:bg-wa-headerDark/75 border border-wa-borderLight dark:border-wa-borderDark space-y-2.5">
+                    <div class="flex items-center gap-3">
+                        <div class="w-11 h-11 rounded-full text-white flex items-center justify-center font-bold text-base shrink-0" style="background-color: ${req.color}">
+                            ${req.name.charAt(0)}
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <div class="flex items-center justify-between gap-2">
+                                <h4 class="text-sm font-bold truncate">${escapeHtml(req.name)}</h4>
+                                <span class="text-[10px] text-wa-subLight shrink-0">${req.mutualFriends} أصدقاء مشتركين</span>
+                            </div>
+                            <p class="text-[11px] text-wa-subLight dark:text-wa-subDark font-mono" dir="ltr">${escapeHtml(req.phone)}</p>
+                            <p class="text-xs mt-1 text-slate-700 dark:text-slate-300">${escapeHtml(req.note || req.about)}</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2 pt-1">
+                        <button onclick="acceptFriendRequest('${req.id}')" class="flex-1 py-1.5 rounded-lg bg-wa-teal hover:bg-wa-tealDark text-white text-xs font-bold transition">
+                            قبول الطلب
+                        </button>
+                        <button onclick="declineFriendRequest('${req.id}')" class="flex-1 py-1.5 rounded-lg bg-black/5 dark:bg-white/10 hover:bg-rose-500/15 hover:text-rose-500 text-xs font-bold transition">
+                            رفض
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function acceptFriendRequest(reqId) {
+            const idx = incomingFriendRequests.findIndex(r => r.id === reqId);
+            if (idx === -1) return;
+            const req = incomingFriendRequests[idx];
+            incomingFriendRequests.splice(idx, 1);
+
+            const newChatId = Date.now();
+            chats.unshift({
+                id: newChatId,
+                name: req.name,
+                phone: req.phone,
+                avatarColor: req.color,
+                status: 'متصل الآن',
+                about: req.about,
+                unread: 1,
+                disappearingSeconds: 0,
+                messages: [
+                    {
+                        id: Date.now() + 1,
+                        sender: 'them',
+                        text: 'شكراً لقبول طلب الصداقة! 👋',
+                        time: getCurrentTimeString(),
+                        status: 'delivered',
+                        type: 'text',
+                        expiresAt: null,
+                        duration: 0
+                    }
+                ]
+            });
+
+            phoneContacts.unshift({
+                id: `pc-${newChatId}`,
+                name: req.name,
+                phone: req.phone,
+                status: 'متاح على فلكس شات (FlexChat)',
+                registered: true,
+                chatId: newChatId
+            });
+
+            updateFriendRequestBadge();
+            renderIncomingRequests();
+            renderChatList();
+            saveAppState();
+            showToast(`أصبحت صديقاً لـ ${req.name} وتمت إضافته للمحادثات`);
+        }
+
+        function declineFriendRequest(reqId) {
+            const idx = incomingFriendRequests.findIndex(r => r.id === reqId);
+            if (idx === -1) return;
+            const req = incomingFriendRequests[idx];
+            incomingFriendRequests.splice(idx, 1);
+            updateFriendRequestBadge();
+            renderIncomingRequests();
+            saveAppState();
+            showToast(`تم رفض طلب الصداقة من ${req.name}`);
+        }
+
+        function sendCustomFriendRequest() {
+            const input = document.getElementById('friend-search-input');
+            const val = (input.value || '').trim();
+            if (!val) {
+                showToast('اكتب اسم الصديق أو رقمه أولاً');
+                return;
+            }
+            sentFriendRequests.unshift({
+                id: `fr-sent-${Date.now()}`,
+                name: val,
+                phone: '+20 100 000 0000',
+                color: '#0284c7'
+            });
+            input.value = '';
+            renderSuggestedAndSentFriends();
+            saveAppState();
+            showToast(`تم إرسال طلب صداقة إلى ${val}`);
+        }
+
+        function sendSuggestedFriendRequest(sfId) {
+            const idx = suggestedFriends.findIndex(s => s.id === sfId);
+            if (idx === -1) return;
+            const sf = suggestedFriends[idx];
+            suggestedFriends.splice(idx, 1);
+            sentFriendRequests.unshift({
+                id: `fr-sent-${Date.now()}`,
+                name: sf.name,
+                phone: sf.phone,
+                color: sf.color
+            });
+            renderSuggestedAndSentFriends();
+            saveAppState();
+            showToast(`تم إرسال طلب صداقة إلى ${sf.name}`);
+        }
+
+        function renderSuggestedAndSentFriends() {
+            const sugList = document.getElementById('suggested-friends-list');
+            const sentSection = document.getElementById('sent-requests-section');
+            const sentList = document.getElementById('sent-requests-list');
+
+            if (suggestedFriends.length === 0) {
+                sugList.innerHTML = `<p class="text-xs text-wa-subLight py-2">لا توجد اقتراحات إضافية حالياً</p>`;
+            } else {
+                sugList.innerHTML = suggestedFriends.map(sf => `
+                    <div class="p-2.5 rounded-xl bg-wa-headerLight/60 dark:bg-wa-headerDark/60 border border-wa-borderLight dark:border-wa-borderDark flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <div class="w-9 h-9 rounded-full text-white flex items-center justify-center font-bold text-sm shrink-0" style="background-color: ${sf.color}">
+                                ${sf.name.charAt(0)}
+                            </div>
+                            <div class="min-w-0">
+                                <div class="text-xs font-bold truncate">${escapeHtml(sf.name)}</div>
+                                <div class="text-[10px] text-wa-subLight">${sf.mutualFriends} أصدقاء مشتركين</div>
+                            </div>
+                        </div>
+                        <button onclick="sendSuggestedFriendRequest('${sf.id}')" class="px-3 py-1.5 rounded-lg bg-wa-teal hover:bg-wa-tealDark text-white text-[11px] font-bold shrink-0">
+                            إضافة صديق
+                        </button>
+                    </div>
+                `).join('');
+            }
+
+            if (sentFriendRequests.length > 0) {
+                sentSection.classList.remove('hidden');
+                sentList.innerHTML = sentFriendRequests.map(sr => `
+                    <div class="p-2.5 rounded-xl bg-wa-headerLight/40 dark:bg-wa-headerDark/40 border border-wa-borderLight/70 dark:border-wa-borderDark/70 flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <div class="w-8 h-8 rounded-full text-white flex items-center justify-center font-bold text-xs shrink-0" style="background-color: ${sr.color}">
+                                ${sr.name.charAt(0)}
+                            </div>
+                            <div class="text-xs font-semibold truncate">${escapeHtml(sr.name)}</div>
+                        </div>
+                        <span class="text-[11px] px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-300 font-medium">قيد الانتظار</span>
+                    </div>
+                `).join('');
+            } else {
+                sentSection.classList.add('hidden');
+            }
+        }
+
+        // --- Disappearing Messages Feature ---
+        function formatDurationLabel(seconds) {
+            if (!seconds || seconds <= 0) return 'متوقف';
+            if (seconds < 60) return `${seconds} ث`;
+            if (seconds === 60) return 'دقيقة';
+            if (seconds === 86400) return '24 ساعة';
+            return `${seconds} ث`;
+        }
+
+        function openDisappearingModal() {
+            const chat = chats.find(c => c.id === activeChatId);
+            if (!chat) return;
+            const currentSec = chat.disappearingSeconds || 0;
+
+            document.querySelectorAll('.disappearing-opt').forEach(btn => {
+                const sec = Number(btn.getAttribute('data-seconds'));
+                if (sec === currentSec) {
+                    btn.classList.add('border-wa-teal', 'bg-wa-teal/10', 'text-wa-teal');
+                } else {
+                    btn.classList.remove('border-wa-teal', 'bg-wa-teal/10', 'text-wa-teal');
+                }
+            });
+
+            document.getElementById('disappearing-modal').classList.remove('hidden');
+        }
+
+        function closeDisappearingModal() {
+            document.getElementById('disappearing-modal').classList.add('hidden');
+        }
+
+        function selectDisappearingDuration(seconds) {
+            const chat = chats.find(c => c.id === activeChatId);
+            if (!chat) return;
+
+            chat.disappearingSeconds = seconds;
+            updateDisappearingHeaderUI(chat);
+            renderChatList();
+            closeDisappearingModal();
+            saveAppState();
+
+            if (seconds > 0) {
+                showToast(`تم تفعيل وضع الاختفاء (${formatDurationLabel(seconds)})`);
+            } else {
+                showToast('تم إيقاف وضع الاختفاء لهذه المحادثة');
+            }
+        }
+
+        function updateDisappearingHeaderUI(chat) {
+            const badge = document.getElementById('active-disappearing-badge');
+            const pill = document.getElementById('header-disappearing-pill');
+            const pillLabel = document.getElementById('header-disappearing-label');
+            const banner = document.getElementById('disappearing-active-banner');
+            const bannerText = document.getElementById('disappearing-banner-text');
+            const toggleBtn = document.getElementById('disappearing-toggle-btn');
+
+            if (chat && chat.disappearingSeconds > 0) {
+                badge.classList.remove('hidden');
+                pill.classList.remove('hidden');
+                pill.classList.add('inline-flex');
+                pillLabel.textContent = formatDurationLabel(chat.disappearingSeconds);
+                banner.classList.remove('hidden');
+                bannerText.textContent = `وضع الاختفاء مفعّل: ستختفي الرسائل الجديدة تلقائياً بعد ${formatDurationLabel(chat.disappearingSeconds)}.`;
+                toggleBtn.classList.add('text-amber-500', 'bg-amber-500/10');
+            } else {
+                badge.classList.add('hidden');
+                pill.classList.add('hidden');
+                pill.classList.remove('inline-flex');
+                banner.classList.add('hidden');
+                toggleBtn.classList.remove('text-amber-500', 'bg-amber-500/10');
+            }
+        }
+
+        function startDisappearingTicker() {
+            if (disappearingTickInterval) clearInterval(disappearingTickInterval);
+            disappearingTickInterval = setInterval(() => {
+                const now = Date.now();
+                let listChanged = false;
+
+                chats.forEach(chat => {
+                    if (!chat.messages || chat.messages.length === 0) return;
+                    const beforeLen = chat.messages.length;
+
+                    chat.messages.forEach(msg => {
+                        if (msg.expiresAt && !msg._fadingOut) {
+                            const remMs = msg.expiresAt - now;
+                            const countdownEl = document.getElementById(`countdown-${msg.id}`);
+                            if (countdownEl) {
+                                const remSec = Math.max(0, Math.ceil(remMs / 1000));
+                                countdownEl.textContent = `${remSec}ث`;
+                            }
+                            if (remMs <= 450) {
+                                msg._fadingOut = true;
+                                const bubbleEl = document.getElementById(`msg-bubble-${msg.id}`);
+                                if (bubbleEl) {
+                                    bubbleEl.classList.add('disappearing-fade-out');
+                                }
+                                setTimeout(() => {
+                                    const idx = chat.messages.findIndex(m => m.id === msg.id);
+                                    if (idx !== -1) {
+                                        chat.messages.splice(idx, 1);
+                                        renderChatList();
+                                        saveAppState();
+                                        if (activeChatId === chat.id) {
+                                            renderMessages(false);
+                                        }
+                                    }
+                                }, 450);
+                            }
+                        }
+                    });
+
+                    if (chat.messages.length !== beforeLen) {
+                        listChanged = true;
+                    }
+                });
+
+                if (listChanged) {
+                    renderChatList();
+                    saveAppState();
+                }
+            }, 500);
+        }
+
+        // --- Chat List Rendering & Filtering ---
+        function toggleUnreadFilter() {
+            onlyUnreadFilter = !onlyUnreadFilter;
+            const btn = document.getElementById('filter-unread-btn');
+            if (onlyUnreadFilter) {
+                btn.classList.add('bg-wa-teal', 'text-white');
+                btn.classList.remove('bg-wa-headerLight', 'dark:bg-wa-headerDark', 'text-wa-subLight', 'dark:text-wa-subDark');
+            } else {
+                btn.classList.remove('bg-wa-teal', 'text-white');
+                btn.classList.add('bg-wa-headerLight', 'dark:bg-wa-headerDark', 'text-wa-subLight', 'dark:text-wa-subDark');
+            }
+            renderChatList();
+        }
+
+        function renderChatList() {
+            const listEl = document.getElementById('chat-list');
+            const query = (document.getElementById('search-input').value || '').trim().toLowerCase();
+
+            const filtered = chats.filter(chat => {
+                const lastMsg = chat.messages[chat.messages.length - 1];
+                const matchesQuery = !query ||
+                    chat.name.toLowerCase().includes(query) ||
+                    (lastMsg && lastMsg.text && lastMsg.text.toLowerCase().includes(query));
+                const matchesUnread = !onlyUnreadFilter || chat.unread > 0;
+                return matchesQuery && matchesUnread;
+            });
+
+            if (filtered.length === 0) {
+                listEl.innerHTML = `
+                    <div class="p-8 text-center text-sm text-wa-subLight dark:text-wa-subDark">
+                        لا توجد محادثات مطابقة
+                    </div>
+                `;
+                return;
+            }
+
+            listEl.innerHTML = filtered.map(chat => {
+                const lastMsg = chat.messages[chat.messages.length - 1];
+                const isActive = chat.id === activeChatId;
+                const initial = chat.name.charAt(0);
+                const lastTime = lastMsg ? lastMsg.time : '';
+                const lastText = lastMsg
+                    ? (lastMsg.type === 'image' ? '📷 صورة' :
+                       lastMsg.type === 'audio' ? '🎤 رسالة صوتية' :
+                       lastMsg.type === 'doc' ? '📄 مستند' :
+                       lastMsg.type === 'location' ? '📍 موقع جغرافي' : lastMsg.text)
+                    : 'ابدأ المحادثة الآن';
+
+                let statusTick = '';
+                if (lastMsg && lastMsg.sender === 'me') {
+                    if (ghostMode) {
+                        statusTick = `<i class="fas fa-check-double text-xs text-wa-subLight ml-1"></i>`;
+                    } else if (lastMsg.status === 'read') {
+                        statusTick = `<i class="fas fa-check-double text-xs text-wa-blueTick ml-1"></i>`;
+                    } else {
+                        statusTick = `<i class="fas fa-check-double text-xs text-wa-subLight ml-1"></i>`;
+                    }
+                }
+
+                return `
+                    <div onclick="openChat(${chat.id})" class="px-3.5 py-3 flex items-center gap-3 cursor-pointer transition select-none ${
+                        isActive
+                            ? 'bg-wa-headerLight dark:bg-wa-headerDark'
+                            : 'hover:bg-wa-hoverLight dark:hover:bg-wa-hoverDark'
+                    }">
+                        <div class="relative shrink-0">
+                            <div class="w-12 h-12 rounded-full flex items-center justify-center text-white font-bold text-lg shadow-sm" style="background-color: ${chat.avatarColor}">
+                                ${initial}
+                            </div>
+                            ${chat.disappearingSeconds > 0
+                                ? `<span class="absolute -bottom-0.5 -right-0.5 w-4 h-4 rounded-full bg-amber-500 text-white text-[9px] flex items-center justify-center shadow" title="وضع الاختفاء مفعّل"><i class="fas fa-hourglass-half"></i></span>`
+                                : ''}
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <div class="flex items-center justify-between gap-2">
+                                <h3 class="font-semibold text-[15px] truncate">${escapeHtml(chat.name)}</h3>
+                                <span class="text-[11px] shrink-0 ${chat.unread > 0 ? 'text-wa-teal font-bold' : 'text-wa-subLight dark:text-wa-subDark'}">${lastTime}</span>
+                            </div>
+                            <div class="flex items-center justify-between gap-2 mt-0.5">
+                                <p class="text-xs text-wa-subLight dark:text-wa-subDark truncate flex items-center">
+                                    ${statusTick}
+                                    <span class="truncate">${escapeHtml(lastText)}</span>
+                                </p>
+                                ${chat.unread > 0
+                                    ? `<span class="min-w-[20px] h-5 px-1.5 rounded-full bg-wa-teal text-white text-[11px] font-bold flex items-center justify-center shrink-0">${chat.unread}</span>`
+                                    : ''}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // --- Open Chat & Responsive Mobile View ---
+        function openChat(chatId) {
+            activeChatId = chatId;
+            const chat = chats.find(c => c.id === chatId);
+            if (!chat) return;
+
+            if (!ghostMode) {
+                chat.unread = 0;
+                chat.messages.forEach(m => {
+                    if (m.sender === 'me') m.status = 'read';
+                });
+            }
+
+            document.getElementById('empty-state').classList.add('hidden');
+            document.getElementById('active-chat').classList.remove('hidden');
+
+            if (window.innerWidth < 768) {
+                document.getElementById('sidebar').classList.add('hidden');
+            }
+
+            const avatarEl = document.getElementById('active-chat-avatar');
+            avatarEl.style.backgroundColor = chat.avatarColor;
+            avatarEl.textContent = chat.name.charAt(0);
+
+            document.getElementById('active-chat-name').textContent = chat.name;
+            document.getElementById('active-chat-status').textContent = ghostMode ? 'غير متصل (وضع الشبح)' : chat.status;
+
+            updateDisappearingHeaderUI(chat);
+            renderChatList();
+            renderMessages(true);
+            saveAppState();
+            document.getElementById('message-input').focus();
+        }
+
+        function backToChatList() {
+            activeChatId = null;
+            document.getElementById('active-chat').classList.add('hidden');
+            document.getElementById('empty-state').classList.remove('hidden');
+            document.getElementById('sidebar').classList.remove('hidden');
+            renderChatList();
+            saveAppState();
+        }
+
+        function backToChatList() {
+            activeChatId = null;
+            document.getElementById('active-chat').classList.add('hidden');
+            document.getElementById('empty-state').classList.remove('hidden');
+            document.getElementById('sidebar').classList.remove('hidden');
+            renderChatList();
+        }
+
+        // --- Render Messages ---
+        function renderMessages(shouldScroll = false) {
+            const container = document.getElementById('messages-container');
+            const chat = chats.find(c => c.id === activeChatId);
+            if (!chat) return;
+
+            const searchQ = (document.getElementById('in-chat-search-input').value || '').trim().toLowerCase();
+            const msgs = chat.messages.filter(m => !searchQ || (m.text && m.text.toLowerCase().includes(searchQ)));
+
+            if (msgs.length === 0) {
+                container.innerHTML = `
+                    <div class="flex flex-col items-center justify-center h-full text-center py-10">
+                        <span class="px-3.5 py-1.5 rounded-lg bg-white/90 dark:bg-wa-headerDark/90 text-xs text-wa-subLight dark:text-wa-subDark shadow-xs">
+                            ${searchQ ? 'لا توجد رسائل مطابقة للبحث' : 'لا توجد رسائل بعد. ابدأ بكتابة رسالة!'}
+                        </span>
+                    </div>
+                `;
+                return;
+            }
+
+            const now = Date.now();
+            container.innerHTML = msgs.map(m => {
+                const isMe = m.sender === 'me';
+                const bubbleBg = isMe
+                    ? 'bg-wa-lightGreen dark:bg-wa-darkGreen text-wa-textLight dark:text-wa-textDark msg-out mr-auto'
+                    : 'bg-white dark:bg-wa-panelDark text-wa-textLight dark:text-wa-textDark msg-in ml-auto';
+
+                let contentHtml = '';
+                if (m.type === 'image') {
+                    contentHtml = `
+                        <img src="${m.mediaUrl}" alt="صورة" class="rounded-lg max-w-[240px] max-h-64 object-cover mb-1">
+                        ${m.text ? `<p class="text-sm leading-relaxed">${escapeHtml(m.text)}</p>` : ''}
+                    `;
+                } else if (m.type === 'audio') {
+                    contentHtml = `
+                        <div class="flex items-center gap-3 py-1 min-w-[180px]">
+                            <button onclick="playSimulatedAudio(this)" class="w-8 h-8 rounded-full bg-wa-teal text-white flex items-center justify-center shrink-0">
+                                <i class="fas fa-play text-xs"></i>
+                            </button>
+                            <div class="flex-1 h-1.5 bg-black/15 dark:bg-white/20 rounded-full overflow-hidden">
+                                <div class="h-full w-2/3 bg-wa-teal rounded-full"></div>
+                            </div>
+                            <span class="text-[11px] font-mono opacity-75">${escapeHtml(m.durationText || '00:05')}</span>
+                        </div>
+                    `;
+                } else if (m.type === 'doc') {
+                    contentHtml = `
+                        <div class="flex items-center gap-3 p-2.5 rounded-lg bg-black/5 dark:bg-white/5">
+                            <i class="fas fa-file-pdf text-2xl text-rose-500"></i>
+                            <div class="text-xs">
+                                <div class="font-bold">تقرير_المشروع.pdf</div>
+                                <div class="opacity-70">1.4 MB • PDF</div>
+                            </div>
+                        </div>
+                    `;
+                } else if (m.type === 'location') {
+                    contentHtml = `
+                        <div class="space-y-1.5 min-w-[190px]">
+                            <div class="h-24 rounded-lg bg-emerald-900/20 dark:bg-emerald-400/15 flex flex-col items-center justify-center text-emerald-700 dark:text-emerald-300">
+                                <i class="fas fa-map-marked-alt text-2xl mb-1"></i>
+                                <span class="text-xs font-bold">موقع جغرافي مشترك</span>
+                            </div>
+                            <p class="text-xs opacity-80">القاهرة، جمهورية مصر العربية</p>
+                        </div>
+                    `;
+                } else {
+                    contentHtml = `<p class="text-[14.5px] leading-relaxed whitespace-pre-wrap break-words">${escapeHtml(m.text)}</p>`;
+                }
+
+                let ticksHtml = '';
+                if (isMe) {
+                    if (ghostMode) {
+                        ticksHtml = `<i class="fas fa-check-double text-[11px] text-wa-subLight mr-1"></i>`;
+                    } else if (m.status === 'read') {
+                        ticksHtml = `<i class="fas fa-check-double text-[11px] text-wa-blueTick mr-1"></i>`;
+                    } else {
+                        ticksHtml = `<i class="fas fa-check-double text-[11px] text-wa-subLight mr-1"></i>`;
+                    }
+                }
+
+                let disappearingBadgeHtml = '';
+                if (m.expiresAt) {
+                    const remSec = Math.max(0, Math.ceil((m.expiresAt - now) / 1000));
+                    disappearingBadgeHtml = `
+                        <span class="inline-flex items-center gap-1 text-[10px] font-mono text-amber-600 dark:text-amber-300 ml-1.5" title="رسالة مؤقتة تختفي تلقائياً">
+                            <i class="fas fa-hourglass-half"></i>
+                            <span id="countdown-${m.id}">${remSec}ث</span>
+                        </span>
+                    `;
+                }
+
+                const fadeClass = m._fadingOut ? 'disappearing-fade-out' : '';
+
+                return `
+                    <div id="msg-bubble-${m.id}" class="max-w-[78%] sm:max-w-[65%] md:max-w-[55%] px-3 py-2 rounded-xl shadow-xs animate-msg ${bubbleBg} ${fadeClass}">
+                        ${contentHtml}
+                        <div class="flex items-center justify-end gap-1 mt-1 select-none">
+                            ${disappearingBadgeHtml}
+                            <span class="text-[10px] text-wa-subLight dark:text-wa-subDark">${m.time}</span>
+                            ${ticksHtml}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            if (shouldScroll) {
+                container.scrollTop = container.scrollHeight;
+            }
+        }
+
+        // --- Sending Messages & Smart Auto-Reply ---
+        function handleInputKeydown(e) {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                sendTextMessage();
+            }
+        }
+
+        function toggleSendMicButtons() {
+            const input = document.getElementById('message-input');
+            const sendBtn = document.getElementById('send-btn');
+            const micBtn = document.getElementById('mic-btn');
+            if (input.value.trim().length > 0) {
+                sendBtn.classList.remove('hidden');
+                micBtn.classList.add('hidden');
+            } else {
+                sendBtn.classList.add('hidden');
+                micBtn.classList.remove('hidden');
+            }
+        }
+
+        function buildMessageObject(baseObj, chat) {
+            const sec = chat && chat.disappearingSeconds ? chat.disappearingSeconds : 0;
+            return {
+                ...baseObj,
+                duration: sec,
+                expiresAt: sec > 0 ? Date.now() + sec * 1000 : null
+            };
+        }
+
+        function sendTextMessage() {
+            const input = document.getElementById('message-input');
+            const text = input.value.trim();
+            if (!text || !activeChatId) return;
+
+            const chat = chats.find(c => c.id === activeChatId);
+            if (!chat) return;
+
+            const msg = buildMessageObject({
+                id: Date.now(),
+                sender: 'me',
+                text,
+                time: getCurrentTimeString(),
+                status: ghostMode ? 'delivered' : 'read',
+                type: 'text'
+            }, chat);
+
+            chat.messages.push(msg);
+            input.value = '';
+            toggleSendMicButtons();
+            document.getElementById('emoji-picker').classList.add('hidden');
+            document.getElementById('attach-menu').classList.add('hidden');
+
+            renderChatList();
+            renderMessages(true);
+            saveAppState();
+            simulateAutoReply(chat, text);
+        }
+
+        function simulateAutoReply(chat, userText) {
+            const chatIdAtSend = chat.id;
+            setTimeout(() => {
+                if (activeChatId !== chatIdAtSend) return;
+                const typingEl = document.getElementById('typing-indicator');
+                document.getElementById('typing-name').textContent = `${chat.name} يكتب`;
+                typingEl.classList.remove('hidden');
+
+                setTimeout(() => {
+                    typingEl.classList.add('hidden');
+                    const replies = [
+                        'فكرتك ممتازة جداً في فلكس شات! 👏',
+                        'تمام، وصلت رسالتك وهرد عليك بالتفصيل.',
+                        'حلو أوي، كمل وإحنا معاك 🔥',
+                        'شكراً على مشاركتك يا يوسف!'
+                    ];
+                    const replyText = userText.includes('اختفاء')
+                        ? 'وضع الاختفاء شغال تمام والرسائل بتختفي بالعداد التنازلي ⏳'
+                        : replies[Math.floor(Math.random() * replies.length)];
+
+                    const replyMsg = buildMessageObject({
+                        id: Date.now() + 2,
+                        sender: 'them',
+                        text: replyText,
+                        time: getCurrentTimeString(),
+                        status: 'delivered',
+                        type: 'text'
+                    }, chat);
+
+                    chat.messages.push(replyMsg);
+                    if (activeChatId !== chatIdAtSend && !ghostMode) {
+                        chat.unread = (chat.unread || 0) + 1;
+                    }
+                    renderChatList();
+                    saveAppState();
+                    if (activeChatId === chatIdAtSend) {
+                        renderMessages(true);
+                    }
+                }, 1300);
+            }, 600);
+        }
+
+        // --- Attachments: Image, Document, Location ---
+        function toggleAttachMenu() {
+            document.getElementById('emoji-picker').classList.add('hidden');
+            document.getElementById('attach-menu').classList.toggle('hidden');
+        }
+
+        function triggerImageUpload() {
+            document.getElementById('attach-menu').classList.add('hidden');
+            document.getElementById('image-upload-input').click();
+        }
+
+        function handleImageUpload(event) {
+            const file = event.target.files[0];
+            if (!file || !activeChatId) return;
+            const chat = chats.find(c => c.id === activeChatId);
+            if (!chat) return;
+
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                chat.messages.push(buildMessageObject({
+                    id: Date.now(),
+                    sender: 'me',
+                    text: '',
+                    mediaUrl: e.target.result,
+                    time: getCurrentTimeString(),
+                    status: ghostMode ? 'delivered' : 'read',
+                    type: 'image'
+                }, chat));
+                renderChatList();
+                renderMessages(true);
+                saveAppState();
+            };
+            reader.readAsDataURL(file);
+            event.target.value = '';
+        }
+
+        function sendDocumentSample() {
+            document.getElementById('attach-menu').classList.add('hidden');
+            const chat = chats.find(c => c.id === activeChatId);
+            if (!chat) return;
+
+            chat.messages.push(buildMessageObject({
+                id: Date.now(),
+                sender: 'me',
+                text: 'تقرير_المشروع.pdf',
+                time: getCurrentTimeString(),
+                status: ghostMode ? 'delivered' : 'read',
+                type: 'doc'
+            }, chat));
+            renderChatList();
+            renderMessages(true);
+            saveAppState();
+        }
+
+        function sendLocationSample() {
+            document.getElementById('attach-menu').classList.add('hidden');
+            const chat = chats.find(c => c.id === activeChatId);
+            if (!chat) return;
+
+            chat.messages.push(buildMessageObject({
+                id: Date.now(),
+                sender: 'me',
+                text: 'موقع جغرافي',
+                time: getCurrentTimeString(),
+                status: ghostMode ? 'delivered' : 'read',
+                type: 'location'
+            }, chat));
+            renderChatList();
+            renderMessages(true);
+            saveAppState();
+        }
+
+        function sendDocumentSample() {
+            document.getElementById('attach-menu').classList.add('hidden');
+            const chat = chats.find(c => c.id === activeChatId);
+            if (!chat) return;
+
+            chat.messages.push(buildMessageObject({
+                id: Date.now(),
+                sender: 'me',
+                text: 'تقرير_المشروع.pdf',
+                time: getCurrentTimeString(),
+                status: ghostMode ? 'delivered' : 'read',
+                type: 'doc'
+            }, chat));
+            renderChatList();
+            renderMessages(true);
+        }
+
+        function sendLocationSample() {
+            document.getElementById('attach-menu').classList.add('hidden');
+            const chat = chats.find(c => c.id === activeChatId);
+            if (!chat) return;
+
+            chat.messages.push(buildMessageObject({
+                id: Date.now(),
+                sender: 'me',
+                text: 'موقع جغرافي',
+                time: getCurrentTimeString(),
+                status: ghostMode ? 'delivered' : 'read',
+                type: 'location'
+            }, chat));
+            renderChatList();
+            renderMessages(true);
+        }
+
+        // --- Voice Recording Simulation ---
+        function startRecording() {
+            if (!activeChatId) return;
+            recordingSeconds = 0;
+            document.getElementById('text-input-wrapper').classList.add('hidden');
+            document.getElementById('mic-btn').classList.add('hidden');
+            document.getElementById('send-btn').classList.remove('hidden');
+            document.getElementById('send-btn').onclick = finishRecording;
+            document.getElementById('recording-ui').classList.remove('hidden');
+            updateRecordingTimer();
+
+            recordingInterval = setInterval(() => {
+                recordingSeconds++;
+                updateRecordingTimer();
+            }, 1000);
+        }
+
+        function updateRecordingTimer() {
+            const mins = String(Math.floor(recordingSeconds / 60)).padStart(2, '0');
+            const secs = String(recordingSeconds % 60).padStart(2, '0');
+            document.getElementById('recording-timer').textContent = `${mins}:${secs}`;
+        }
+
+        function cancelRecording() {
+            clearInterval(recordingInterval);
+            resetRecordingUI();
+        }
+
+        function finishRecording() {
+            clearInterval(recordingInterval);
+            const mins = String(Math.floor(recordingSeconds / 60)).padStart(2, '0');
+            const secs = String(recordingSeconds % 60).padStart(2, '0');
+            const durText = `${mins}:${secs}`;
+            resetRecordingUI();
+
+            const chat = chats.find(c => c.id === activeChatId);
+            if (!chat) return;
+
+            chat.messages.push(buildMessageObject({
+                id: Date.now(),
+                sender: 'me',
+                text: 'رسالة صوتية',
+                durationText: durText,
+                time: getCurrentTimeString(),
+                status: ghostMode ? 'delivered' : 'read',
+                type: 'audio'
+            }, chat));
+            renderChatList();
+            renderMessages(true);
+            saveAppState();
+        }
+
+        function resetRecordingUI() {
+            document.getElementById('recording-ui').classList.add('hidden');
+            document.getElementById('text-input-wrapper').classList.remove('hidden');
+            const sendBtn = document.getElementById('send-btn');
+            sendBtn.onclick = sendTextMessage;
+            toggleSendMicButtons();
+        }
+
+        function playSimulatedAudio(btn) {
+            const icon = btn.querySelector('i');
+            icon.classList.replace('fa-play', 'fa-pause');
+            setTimeout(() => {
+                icon.classList.replace('fa-pause', 'fa-play');
+            }, 1500);
+        }
+
+        // --- Emoji Picker ---
+        function initEmojiPicker() {
+            const grid = document.getElementById('emoji-grid');
+            grid.innerHTML = emojis.map(e => `
+                <button type="button" onclick="insertEmoji('${e}')" class="hover:bg-black/5 dark:hover:bg-white/10 rounded-lg p-1 transition">${e}</button>
+            `).join('');
+        }
+
+        function toggleEmojiPicker() {
+            document.getElementById('attach-menu').classList.add('hidden');
+            document.getElementById('emoji-picker').classList.toggle('hidden');
+        }
+
+        function insertEmoji(emoji) {
+            const input = document.getElementById('message-input');
+            input.value += emoji;
+            input.focus();
+            toggleSendMicButtons();
+        }
+
+        // --- New Chat Modal ---
+        function openNewChatModal() {
+            const suggested = document.getElementById('suggested-contacts');
+            suggested.innerHTML = phoneContacts.filter(c => c.registered).map(c => `
+                <button onclick="openChat(${c.chatId}); closeNewChatModal();" class="w-full px-3 py-2 rounded-xl hover:bg-wa-hoverLight dark:hover:bg-wa-hoverDark flex items-center gap-3 text-right">
+                    <div class="w-9 h-9 rounded-full bg-wa-teal text-white flex items-center justify-center font-bold text-sm">${c.name.charAt(0)}</div>
+                    <div>
+                        <div class="text-sm font-semibold">${escapeHtml(c.name)}</div>
+                        <div class="text-[11px] text-wa-subLight">${escapeHtml(c.phone)}</div>
+                    </div>
+                </button>
+            `).join('');
+            document.getElementById('new-chat-modal').classList.remove('hidden');
+        }
+
+        function closeNewChatModal() {
+            document.getElementById('new-chat-modal').classList.add('hidden');
+        }
+
+        function createNewChat() {
+            const nameInput = document.getElementById('new-chat-name');
+            const name = nameInput.value.trim();
+            if (!name) return;
+
+            const colors = ['#059669', '#2563eb', '#9333ea', '#e11d48', '#d97706'];
+            const newChat = {
+                id: Date.now(),
+                name,
+                phone: '+20 100 000 0000',
+                avatarColor: colors[Date.now() % colors.length],
+                status: 'متصل الآن',
+                about: 'مرحباً! أنا أستخدم فلكس شات (FlexChat)',
+                unread: 0,
+                disappearingSeconds: 0,
+                messages: []
+            };
+            chats.unshift(newChat);
+            nameInput.value = '';
+            closeNewChatModal();
+            renderChatList();
+            saveAppState();
+            openChat(newChat.id);
+        }
+
+        // --- Contact Info & Chat Actions ---
+        function openContactInfo() {
+            const chat = chats.find(c => c.id === activeChatId);
+            if (!chat) return;
+            const av = document.getElementById('info-avatar');
+            av.style.backgroundColor = chat.avatarColor;
+            av.textContent = chat.name.charAt(0);
+            document.getElementById('info-name').textContent = chat.name;
+            document.getElementById('info-phone').textContent = chat.phone || chat.status;
+            document.getElementById('info-about').textContent = chat.about || 'متاح';
+            document.getElementById('info-disappearing').textContent = chat.disappearingSeconds > 0
+                ? `مفعّل (${formatDurationLabel(chat.disappearingSeconds)})`
+                : 'متوقف';
+            document.getElementById('contact-info-modal').classList.remove('hidden');
+        }
+
+        function closeContactInfo() {
+            document.getElementById('contact-info-modal').classList.add('hidden');
+        }
+
+        function clearCurrentChat() {
+            const chat = chats.find(c => c.id === activeChatId);
+            if (!chat) return;
+            chat.messages = [];
+            renderChatList();
+            renderMessages(true);
+            saveAppState();
+            showToast('تم مسح رسائل المحادثة');
+        }
+
+        function toggleChatSearch() {
+            const bar = document.getElementById('in-chat-search');
+            bar.classList.toggle('hidden');
+            if (!bar.classList.contains('hidden')) {
+                document.getElementById('in-chat-search-input').focus();
+            } else {
+                document.getElementById('in-chat-search-input').value = '';
+                renderMessages();
+            }
+        }
+
+        // --- Call Simulation ---
+        function startCall(type) {
+            const chat = chats.find(c => c.id === activeChatId);
+            if (!chat) return;
+            document.getElementById('call-type-label').textContent = type === 'video' ? 'مكالمة فيديو' : 'مكالمة صوتية';
+            document.getElementById('call-contact-name').textContent = chat.name;
+            document.getElementById('call-status-text').textContent = 'جاري الاتصال...';
+            const av = document.getElementById('call-avatar');
+            av.style.backgroundColor = chat.avatarColor;
+            av.textContent = chat.name.charAt(0);
+            document.getElementById('call-modal').classList.remove('hidden');
+
+            let secs = 0;
+            callTimerInterval = setInterval(() => {
+                secs++;
+                const m = String(Math.floor(secs / 60)).padStart(2, '0');
+                const s = String(secs % 60).padStart(2, '0');
+                document.getElementById('call-status-text').textContent = `${m}:${s}`;
+            }, 1000);
+        }
+
+        function toggleMuteCall() {
+            isMuted = !isMuted;
+            const btn = document.getElementById('mute-call-btn');
+            btn.classList.toggle('bg-white/30', isMuted);
+            btn.innerHTML = isMuted ? '<i class="fas fa-microphone-slash"></i>' : '<i class="fas fa-microphone"></i>';
+        }
+
+        function endCall() {
+            clearInterval(callTimerInterval);
+            isMuted = false;
+            document.getElementById('call-modal').classList.add('hidden');
+        }
+
+        // --- Drawers & Menus ---
+        function toggleProfileDrawer() {
+            document.getElementById('profile-drawer').classList.toggle('hidden');
+        }
+
+        function toggleSidebarMenu(e) {
+            e.stopPropagation();
+            document.getElementById('chat-dropdown').classList.add('hidden');
+            document.getElementById('sidebar-dropdown').classList.toggle('hidden');
+        }
+
+        function toggleChatMenu(e) {
+            e.stopPropagation();
+            document.getElementById('sidebar-dropdown').classList.add('hidden');
+            document.getElementById('chat-dropdown').classList.toggle('hidden');
+        }
+
+        function closeAllDropdowns() {
+            document.getElementById('sidebar-dropdown').classList.add('hidden');
+            document.getElementById('chat-dropdown').classList.add('hidden');
+        }
+
+        // --- Helpers ---
+        function getCurrentTimeString() {
+            const now = new Date();
+            let hours = now.getHours();
+            const minutes = String(now.getMinutes()).padStart(2, '0');
+            const ampm = hours >= 12 ? 'م' : 'ص';
+            hours = hours % 12;
+            hours = hours ? hours : 12;
+            return `${hours}:${minutes} ${ampm}`;
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        let toastTimeout;
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-text').textContent = message;
+            toast.classList.remove('opacity-0');
+            toast.classList.add('opacity-100');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.remove('opacity-100');
+                toast.classList.add('opacity-0');
+            }, 2600);
+        }
+    </script>
+</body>
+</html>
